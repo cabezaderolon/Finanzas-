@@ -436,33 +436,36 @@
         <!-- TAB 3: INVERSIONES -->
         <section id="panel-inversiones" class="hidden space-y-5">
             <div class="glass-card rounded-2xl p-4 sm:p-5 border-sky-500/25 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <h2 class="text-base sm:text-lg font-bold text-white">Portafolio de Inversiones &amp; Mercado</h2>
-                            <span id="marketSyncPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                                <span id="marketSyncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                <span id="marketSyncLabel">Auto-actualización 30s</span>
-                            </span>
+                <div class="space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h2 class="text-base sm:text-lg font-bold text-white">Portafolio de Inversiones &amp; Mercado</h2>
+                                <span id="marketSyncPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                                    <span id="marketSyncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span id="marketSyncLabel">Auto-actualización 30s</span>
+                                </span>
+                            </div>
+                            <p id="marketLastSyncText" class="text-xs text-slate-400 mt-1">
+                                Incluye Sector Medicina, principales ETFs de la Bolsa, Acciones y Cripto • Actualiza cada 30 segundos.
+                            </p>
                         </div>
-                        <p id="marketLastSyncText" class="text-xs text-slate-400 mt-1">
-                            Incluye Sector Medicina, principales ETFs de la Bolsa, Acciones y Cripto • Actualiza cada 30 segundos.
-                        </p>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="toggleMarketAutoSync()" id="btnToggleSync" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+                                Pausar 30s
+                            </button>
+                            <button type="button" onclick="refreshMarketPrices(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs font-semibold transition cursor-pointer">
+                                <i data-lucide="refresh-cw" id="iconRefreshMarket" class="w-3.5 h-3.5"></i>
+                                <span>Actualizar</span>
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <button type="button" onclick="openImportPortfolioModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold transition cursor-pointer">
-                            <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
-                            <span>Importar Portafolio</span>
-                        </button>
-                        <button type="button" onclick="toggleMarketAutoSync()" id="btnToggleSync" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
-                            Pausar 30s
-                        </button>
-                        <button type="button" onclick="refreshMarketPrices(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs font-semibold transition cursor-pointer">
-                            <i data-lucide="refresh-cw" id="iconRefreshMarket" class="w-3.5 h-3.5"></i>
-                            <span>Actualizar</span>
-                        </button>
-                    </div>
+                    <button type="button" onclick="openImportPortfolioModal()" class="w-full flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white text-sm sm:text-base font-extrabold shadow-lg shadow-emerald-950/60 border border-emerald-400/30 transition cursor-pointer">
+                        <i data-lucide="briefcase" class="w-5 h-5 shrink-0"></i>
+                        <span>Importar Portafolio</span>
+                    </button>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
