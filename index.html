@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finanzas</title>
+  <meta name="application-name" content="Finanzas" />
+  <meta name="apple-mobile-web-app-title" content="Finanzas" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Ctext x='64' y='88' text-anchor='middle' font-family='Arial, sans-serif' font-size='70' font-weight='bold' fill='%2310b981'%3E%24%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Ctext x='96' y='132' text-anchor='middle' font-family='Arial, sans-serif' font-size='104' font-weight='bold' fill='%2310b981'%3E%24%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="msapplication-TileColor" content="#0b1020" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bgBase: '#0b1020',
+            cardBase: '#0f172a',
+            cardAlt: '#131d33',
+            lineBase: '#1e293b'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #0b1020;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .switch-checkbox:checked + .switch-label {
+      background-color: #10b981;
+    }
+    .switch-checkbox:checked + .switch-label .switch-dot {
+      transform: translateX(20px);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+  <div class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Encabezado de Usuario y Cierre de Mes -->
+    <header class="bg-cardBase border border-lineBase rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Finanzas</span>
+          <span class="text-xs text-slate-500">•</span>
+          <label for="userNameInput" class="text-xs text-slate-400">Usuario:</label>
+          <input
+            id="userNameInput"
+            type="text"
+            value="Usuario"
+            class="bg-cardAlt border border-lineBase rounded-lg px-2.5 py-1 text-sm font-semibold text-white focus:outline-none focus:border-emerald-400 w-36"
+          />
+        </div>
+        <h1 class="text-lg font-bold text-white">
+          Hola, <span id="greetingName">Usuario</span>
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="closeMonthBtn"
+          type="button"
+          class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 px-3.5 py-2 rounded-xl text-sm font-semibold transition cursor-pointer"
+        >
+          Cerrar Mes
+        </button>
+        <button
+          id="resetAllBtn"
+          type="button"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer"
+        >
+          Reiniciar
+        </button>
+      </div>
+    </header>
+
+    <!-- Frase Financiera Dinámica (cambia en cada apertura) -->
+    <section class="bg-gradient-to-r from-emerald-950/60 via-cardBase to-cardAlt border border-emerald-500/30 rounded-2xl p-4 flex items-start justify-between gap-3">
+      <div>
+        <p class="text-xs uppercase tracking-wider text-emerald-400 font-semibold mb-1">
+          Enfoque financiero del día
+        </p>
+        <p id="financeQuote" class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed"></p>
+      </div>
+      <button
+        id="nextQuoteBtn"
+        type="button"
+        class="shrink-0 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+      >
+        Otra frase
+      </button>
+    </section>
+
+    <!-- INICIO: Por defecto solo Saldo Total e Ingreso; las demás aparecen al agregar secciones -->
+    <section id="homeCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="bg-cardBase border border-lineBase rounded-2xl p-4">
+        <p class="text-xs text-slate-400">Saldo Total</p>
+        <p id="homeTotalBalance" class="text-2xl font-bold text-emerald-400 mt-1">$0.00</p>
+        <p id="homeTotalBalanceSub" class="text-xs text-slate-400 mt-1">Acumulado general</p>
+      </div>
+
+      <div class="bg-cardBase border border-lineBase rounded-2xl p-4">
+        <p class="text-xs text-slate-400">Ingreso</p>
+        <p id="homeTotalIncome" class="text-2xl font-bold text-sky-400 mt-1">$0.00</p>
+        <p id="homeIncomeSub" class="text-xs text-slate-400 mt-1">Salario: $0.00 • Extra: $0.00</p>
+      </div>
+    </section>
+
+    <!-- Navegación -->
+    <nav id="mainNav" class="flex flex-wrap gap-2 bg-cardBase border border-lineBase p-1.5 rounded-2xl">
+      <button data-tab="ingreso" class="nav-tab flex-1 min-w-[110px] py-2 px-3 rounded-xl text-sm font-semibold bg-emerald-500 text-slate-950 cursor-pointer">
+        Ingreso
+      </button>
+      <button data-tab="gastos" class="nav-tab flex-1 min-w-[110px] py-2 px-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-cardAlt cursor-pointer">
+        Gastos
+      </button>
+      <button data-tab="ahorro" class="nav-tab flex-1 min-w-[110px] py-2 px-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-cardAlt cursor-pointer">
+        + Ahorro
+      </button>
+      <button data-tab="inversiones" class="nav-tab flex-1 min-w-[110px] py-2 px-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-cardAlt cursor-pointer">
+        + Inversiones
+      </button>
+      <button data-tab="metas" class="nav-tab flex-1 min-w-[110px] py-2 px-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-cardAlt cursor-pointer">
+        + Metas
+      </button>
+    </nav>
+
+    <!-- SECCIÓN INGRESO -->
+    <section id="panel-ingreso" class="panel-section bg-cardBase border border-lineBase rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h2 class="text-base font-bold text-white">Ingreso</h2>
+          <p class="text-xs text-slate-400">Configura tu ingreso fijo (salario) y agrega ingresos extras del mes.</p>
+        </div>
+        <div class="inline-flex bg-cardAlt border border-lineBase rounded-xl p-1">
+          <button id="btnSubSalario" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 cursor-pointer">
+            Salario
+          </button>
+          <button id="btnSubExtra" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 cursor-pointer">
+            Extra
+          </button>
+        </div>
+      </div>
+
+      <div id="subSalarioBox" class="bg-cardAlt border border-lineBase rounded-xl p-4 space-y-3">
+        <label class="block text-xs font-medium text-slate-300">Ingreso Fijo / Salario</label>
+        <div class="flex gap-2">
+          <input
+            id="salaryInput"
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder="0.00"
+            class="flex-1 bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+          />
+          <button
+            id="saveSalaryBtn"
+            type="button"
+            class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer"
+          >
+            Guardar
+          </button>
+        </div>
+        <p class="text-xs text-slate-400">Ingreso fijo actual: <span id="salaryDisplay" class="text-emerald-400 font-semibold">$0.00</span></p>
+      </div>
+
+      <div id="subExtraBox" class="hidden bg-cardAlt border border-lineBase rounded-xl p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Descripción Extra</label>
+            <input
+              id="extraDescInput"
+              type="text"
+              placeholder="Ej. Bono o ingreso adicional"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Monto Extra</label>
+            <input
+              id="extraAmountInput"
+              type="number"
+              step="0.01"
+              min="0.01"
+              placeholder="0.00"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+        </div>
+        <button
+          id="addExtraBtn"
+          type="button"
+          class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer"
+        >
+          Agregar Extra
+        </button>
+      </div>
+
+      <div id="extrasList" class="space-y-2 text-sm text-slate-400">Sin ingresos extras registrados.</div>
+    </section>
+
+    <!-- SECCIÓN GASTOS -->
+    <section id="panel-gastos" class="panel-section hidden bg-cardBase border border-lineBase rounded-2xl p-5 space-y-4">
+      <div>
+        <h2 class="text-base font-bold text-white">Gastos</h2>
+        <p class="text-xs text-slate-400">Fijos permanecen siempre; variables se eliminan al cerrar el mes.</p>
+      </div>
+
+      <form id="expenseForm" class="bg-cardAlt border border-lineBase rounded-xl p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Nombre</label>
+            <input
+              id="expenseNameInput"
+              type="text"
+              required
+              placeholder="Ej. Servicios, Alimentación"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Monto</label>
+            <input
+              id="expenseAmountInput"
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+              placeholder="0.00"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Tipo</label>
+            <select
+              id="expenseTypeSelect"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            >
+              <option value="fijo">Fijo (permanece siempre)</option>
+              <option value="variable">Variable (se borra al cerrar mes)</option>
+            </select>
+          </div>
+        </div>
+        <button
+          type="submit"
+          class="bg-rose-500 hover:bg-rose-400 text-white font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer"
+        >
+          Agregar Gasto
+        </button>
+      </form>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Gastos Fijos</h3>
+          <div id="fixedExpensesList" class="space-y-2 text-sm text-slate-400">Sin gastos fijos.</div>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Gastos Variables</h3>
+          <div id="variableExpensesList" class="space-y-2 text-sm text-slate-400">Sin gastos variables.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN AHORRO -->
+    <section id="panel-ahorro" class="panel-section hidden bg-cardBase border border-lineBase rounded-2xl p-5 space-y-4">
+      <div>
+        <h2 class="text-base font-bold text-white">Ahorro</h2>
+        <p class="text-xs text-slate-400">Si ingresas % de ahorro, se calcula del ingreso fijo; si lo dejas vacío, ingresa el monto manual.</p>
+      </div>
+
+      <form id="savingForm" class="bg-cardAlt border border-lineBase rounded-xl p-4 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Nombre</label>
+            <input
+              id="savingNameInput"
+              type="text"
+              required
+              placeholder="Ej. Fondo de Ahorro"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">% de Ahorro (sobre ingreso fijo)</label>
+            <input
+              id="savingPercentInput"
+              type="number"
+              step="0.01"
+              min="0"
+              max="100"
+              placeholder="Opcional, ej. 10"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Monto</label>
+            <input
+              id="savingAmountInput"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-bgBase border border-lineBase rounded-xl px-3.5 py-2.5">
+          <div>
+            <p class="text-sm font-medium text-white">Retorno anual (%)</p>
+            <p class="text-xs text-slate-400">Actívalo solo si este ahorro genera rendimiento anual.</p>
+          </div>
+          <div class="relative inline-block w-11 align-middle select-none">
+            <input id="savingReturnSwitch" type="checkbox" class="switch-checkbox sr-only" />
+            <label for="savingReturnSwitch" class="switch-label block overflow-hidden h-6 rounded-full bg-slate-700 cursor-pointer transition-colors">
+              <span class="switch-dot block h-4 w-4 m-1 rounded-full bg-white transition-transform"></span>
+            </label>
+          </div>
+        </div>
+
+        <div id="savingReturnBox" class="hidden">
+          <label class="block text-xs font-medium text-emerald-400 mb-1">% Retorno Anual</label>
+          <input
+            id="savingReturnInput"
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder="Ej. 7.0"
+            class="w-full sm:w-56 bg-bgBase border border-emerald-500/40 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer"
+        >
+          Agregar Ahorro
+        </button>
+      </form>
+
+      <div id="savingsList" class="space-y-2 text-sm text-slate-400">Sin ahorros agregados.</div>
+    </section>
+
+    <!-- SECCIÓN INVERSIONES (Buscador de broker/app con comisión automática + actualización cada 30s) -->
+    <section id="panel-inversiones" class="panel-section hidden bg-cardBase border border-lineBase rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h2 class="text-base font-bold text-white">Inversiones</h2>
+          <p class="text-xs text-slate-400">Busca el broker o app (ej. Binance) para detectar la comisión automáticamente.</p>
+        </div>
+        <span class="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+          Auto-actualización: 30s
+        </span>
+      </div>
+
+      <form id="investmentForm" class="bg-cardAlt border border-lineBase rounded-xl p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Buscar Broker / App</label>
+            <input
+              id="brokerSearchInput"
+              list="brokerSuggestions"
+              type="text"
+              required
+              placeholder="Escribe o elige (ej. Binance)"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+            <datalist id="brokerSuggestions">
+              <option value="Binance"></option>
+              <option value="Hapi"></option>
+              <option value="DitoBanx"></option>
+            </datalist>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Activo / Ticker</label>
+            <input
+              id="assetTickerInput"
+              type="text"
+              required
+              placeholder="Ej. BTCUSD, SPY"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white uppercase focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Monto a Invertir ($)</label>
+            <input
+              id="investAmountInput"
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+              placeholder="0.00"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+        </div>
+
+        <div class="bg-bgBase border border-lineBase rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-300">
+            Comisión detectada: <strong id="detectedFeeText" class="text-amber-300">0.00%</strong>
+          </span>
+          <span class="text-slate-300">
+            Costo de comisión: <strong id="calculatedFeeAmount" class="text-rose-400">$0.00</strong>
+          </span>
+          <span class="text-slate-300">
+            Neto invertido: <strong id="netInvestedAmount" class="text-emerald-400">$0.00</strong>
+          </span>
+        </div>
+
+        <button
+          type="submit"
+          class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer"
+        >
+          Registrar Inversión
+        </button>
+      </form>
+
+      <div id="investmentsList" class="space-y-2 text-sm text-slate-400">Sin inversiones registradas.</div>
+    </section>
+
+    <!-- SECCIÓN METAS -->
+    <section id="panel-metas" class="panel-section hidden bg-cardBase border border-lineBase rounded-2xl p-5 space-y-4">
+      <div>
+        <h2 class="text-base font-bold text-white">Metas</h2>
+        <p class="text-xs text-slate-400">Define nombre, monto y reparte porcentajes que sumen 100%.</p>
+      </div>
+
+      <form id="goalForm" class="bg-cardAlt border border-lineBase rounded-xl p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Nombre de la Meta</label>
+            <input
+              id="goalNameInput"
+              type="text"
+              required
+              placeholder="Ej. Fondo de Reserva"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Monto Objetivo ($)</label>
+            <input
+              id="goalTargetInput"
+              type="number"
+              step="0.01"
+              min="1"
+              required
+              placeholder="0.00"
+              class="w-full bg-bgBase border border-lineBase rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+        </div>
+
+        <div id="goalAllocationsContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <p id="goalSumHint" class="text-xs font-semibold text-amber-400">Suma actual: 0% (debe sumar 100%)</p>
+
+        <button
+          type="submit"
+          class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer"
+        >
+          Guardar Meta
+        </button>
+      </form>
+
+      <div id="goalsList" class="space-y-2 text-sm text-slate-400">Sin metas creadas.</div>
+    </section>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'clean_finance_pwa_v1';
+
+    const QUOTES = [
+      'Ordenar tus ingresos y gastos cada mes es la base de toda decisión financiera sana.',
+      'La claridad en tus números hoy te da libertad y calma en los meses siguientes.',
+      'Ahorrar con constancia y cuidar las comisiones protege el crecimiento de tu capital.',
+      'Cada paso disciplinado en tus finanzas suma a largo plazo más que un esfuerzo aislado.'
+    ];
+
+    // Catálogo de comisiones por broker/app
+    const BROKER_FEE_PROFILES = {
+      binance: { label: 'Binance', rate: 0.001, fixed: 0 }, // 0.10% base spot estándar
+      hapi: { label: 'Hapi', rate: 0.0386, fixed: 0.15 },
+      ditobanx: { label: 'DitoBanx', rate: 0.01, fixed: 0 }
+    };
+
+    const DEFAULT_DATA = {
+      userName: 'Usuario',
+      carryOver: 0,
+      salary: 0,
+      extras: [],
+      expenses: [],
+      savings: [],
+      investments: [],
+      goals: [],
+      activeModules: {
+        ahorro: false,
+        inversiones: false,
+        metas: false
+      }
+    };
+
+    let data = loadData();
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_DATA),
+          ...parsed,
+          activeModules: {
+            ...structuredClone(DEFAULT_DATA.activeModules),
+            ...(parsed.activeModules || {})
+          }
+        };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function money(v) {
+      return Number(v || 0).toLocaleString('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function rotateQuote() {
+      const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      document.getElementById('financeQuote').textContent = `"${q}"`;
+    }
+
+    function getBrokerFee(brokerName, amount) {
+      const key = (brokerName || '').trim().toLowerCase();
+      const profile = BROKER_FEE_PROFILES[key];
+      if (!profile) {
+        return { rate: 0, fixed: 0, fee: 0, net: Math.max(0, amount) };
+      }
+      const fee = amount > 0 ? (amount * profile.rate) + profile.fixed : 0;
+      const net = Math.max(0, amount - fee);
+      return { rate: profile.rate, fixed: profile.fixed, fee, net };
+    }
+
+    function updateFeePreview() {
+      const broker = document.getElementById('brokerSearchInput').value;
+      const amt = parseFloat(document.getElementById('investAmountInput').value) || 0;
+      const info = getBrokerFee(broker, amt);
+      const pctText = `${(info.rate * 100).toFixed(2)}%${info.fixed > 0 ? ` + ${money(info.fixed)}` : ''}`;
+      document.getElementById('detectedFeeText').textContent = pctText;
+      document.getElementById('calculatedFeeAmount').textContent = money(info.fee);
+      document.getElementById('netInvestedAmount').textContent = money(info.net);
+    }
+
+    // Navegación entre paneles y activación progresiva en Inicio
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        if (['ahorro', 'inversiones', 'metas'].includes(tab)) {
+          data.activeModules[tab] = true;
+          saveData();
+        }
+        document.querySelectorAll('.nav-tab').forEach(b => {
+          b.className = 'nav-tab flex-1 min-w-[110px] py-2 px-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-cardAlt cursor-pointer';
+        });
+        btn.className = 'nav-tab flex-1 min-w-[110px] py-2 px-3 rounded-xl text-sm font-semibold bg-emerald-500 text-slate-950 cursor-pointer';
+
+        document.querySelectorAll('.panel-section').forEach(sec => sec.classList.add('hidden'));
+        document.getElementById(`panel-${tab}`).classList.remove('hidden');
+        renderHomeDynamicCards();
+      });
+    });
+
+    // Sub-pestañas Salario / Extra
+    document.getElementById('btnSubSalario').addEventListener('click', () => {
+      document.getElementById('btnSubSalario').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 cursor-pointer';
+      document.getElementById('btnSubExtra').className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 cursor-pointer';
+      document.getElementById('subSalarioBox').classList.remove('hidden');
+      document.getElementById('subExtraBox').classList.add('hidden');
+    });
+
+    document.getElementById('btnSubExtra').addEventListener('click', () => {
+      document.getElementById('btnSubExtra').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 cursor-pointer';
+      document.getElementById('btnSubSalario').className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 cursor-pointer';
+      document.getElementById('subExtraBox').classList.remove('hidden');
+      document.getElementById('subSalarioBox').classList.add('hidden');
+    });
+
+    // Ahorro: % calcula de ingreso fijo; si no hay %, usa monto manual
+    const savingPctEl = document.getElementById('savingPercentInput');
+    const savingAmtEl = document.getElementById('savingAmountInput');
+
+    savingPctEl.addEventListener('input', () => {
+      const pct = parseFloat(savingPctEl.value);
+      if (!isNaN(pct) && pct > 0) {
+        const computed = (Number(data.salary || 0) * pct) / 100;
+        savingAmtEl.value = computed.toFixed(2);
+      }
+    });
+
+    document.getElementById('savingReturnSwitch').addEventListener('change', e => {
+      const box = document.getElementById('savingReturnBox');
+      if (e.target.checked) {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+        document.getElementById('savingReturnInput').value = '';
+      }
+    });
+
+    document.getElementById('userNameInput').addEventListener('input', e => {
+      data.userName = e.target.value.trim() || 'Usuario';
+      document.getElementById('greetingName').textContent = data.userName;
+      saveData();
+    });
+
+    document.getElementById('nextQuoteBtn').addEventListener('click', rotateQuote);
+
+    document.getElementById('saveSalaryBtn').addEventListener('click', () => {
+      const val = parseFloat(document.getElementById('salaryInput').value);
+      data.salary = isNaN(val) || val < 0 ? 0 : val;
+      saveData();
+      renderAll();
+    });
+
+    document.getElementById('addExtraBtn').addEventListener('click', () => {
+      const desc = document.getElementById('extraDescInput').value.trim() || 'Ingreso Extra';
+      const amt = parseFloat(document.getElementById('extraAmountInput').value);
+      if (isNaN(amt) || amt <= 0) return;
+      data.extras.push({ id: crypto.randomUUID(), desc, amount: amt });
+      document.getElementById('extraDescInput').value = '';
+      document.getElementById('extraAmountInput').value = '';
+      saveData();
+      renderAll();
+    });
+
+    document.getElementById('expenseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('expenseNameInput').value.trim();
+      const amount = parseFloat(document.getElementById('expenseAmountInput').value) || 0;
+      const type = document.getElementById('expenseTypeSelect').value;
+      if (!name || amount <= 0) return;
+      data.expenses.push({ id: crypto.randomUUID(), name, amount, type });
+      e.target.reset();
+      saveData();
+      renderAll();
+    });
+
+    document.getElementById('savingForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('savingNameInput').value.trim();
+      const rawPct = parseFloat(savingPctEl.value);
+      const hasPct = !isNaN(rawPct) && rawPct > 0;
+      const percent = hasPct ? rawPct : 0;
+      const amount = hasPct
+        ? (Number(data.salary || 0) * rawPct) / 100
+        : (parseFloat(savingAmtEl.value) || 0);
+      const hasReturn = document.getElementById('savingReturnSwitch').checked;
+      const annualReturn = hasReturn ? (parseFloat(document.getElementById('savingReturnInput').value) || 0) : null;
+
+      if (!name || amount < 0) return;
+      data.activeModules.ahorro = true;
+      data.savings.push({ id: crypto.randomUUID(), name, percent, amount, hasReturn, annualReturn });
+      e.target.reset();
+      document.getElementById('savingReturnBox').classList.add('hidden');
+      saveData();
+      renderAll();
+    });
+
+    document.getElementById('brokerSearchInput').addEventListener('input', updateFeePreview);
+    document.getElementById('investAmountInput').addEventListener('input', updateFeePreview);
+
+    document.getElementById('investmentForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const broker = document.getElementById('brokerSearchInput').value.trim();
+      const ticker = document.getElementById('assetTickerInput').value.trim().toUpperCase();
+      const grossAmount = parseFloat(document.getElementById('investAmountInput').value) || 0;
+      if (!broker || !ticker || grossAmount <= 0) return;
+
+      const feeInfo = getBrokerFee(broker, grossAmount);
+      data.activeModules.inversiones = true;
+      data.investments.push({
+        id: crypto.randomUUID(),
+        broker,
+        ticker,
+        grossAmount,
+        fee: feeInfo.fee,
+        netAmount: feeInfo.net
+      });
+
+      e.target.reset();
+      updateFeePreview();
+      saveData();
+      renderAll();
+    });
+
+    // Metas
+    const GOAL_SOURCES = ['Ingreso', 'Ahorro', 'Inversiones', 'Gastos'];
+    function renderGoalInputs() {
+      const box = document.getElementById('goalAllocationsContainer');
+      box.innerHTML = '';
+      GOAL_SOURCES.forEach(src => {
+        const div = document.createElement('div');
+        div.className = 'bg-bgBase border border-lineBase rounded-xl p-2';
+        div.innerHTML = `
+          <label class="block text-xs text-slate-400 mb-1">${src} (%)</label>
+          <input type="number" min="0" max="100" step="1" value="0" data-src="${src}"
+            class="goal-src-input w-full bg-cardAlt border border-lineBase rounded-lg px-2 py-1 text-sm text-white" />
+        `;
+        box.appendChild(div);
+      });
+      document.querySelectorAll('.goal-src-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const sum = [...document.querySelectorAll('.goal-src-input')].reduce((a, b) => a + (Number(b.value) || 0), 0);
+          const hint = document.getElementById('goalSumHint');
+          hint.textContent = `Suma actual: ${sum}% (debe sumar 100%)`;
+          hint.className = sum === 100 ? 'text-xs font-semibold text-emerald-400' : 'text-xs font-semibold text-amber-400';
+        });
+      });
+    }
+
+    document.getElementById('goalForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('goalNameInput').value.trim();
+      const target = parseFloat(document.getElementById('goalTargetInput').value) || 0;
+      const inputs = [...document.querySelectorAll('.goal-src-input')];
+      const sum = inputs.reduce((a, b) => a + (Number(b.value) || 0), 0);
+      if (!name || target <= 0 || sum !== 100) return;
+
+      const allocations = {};
+      inputs.forEach(inp => { allocations[inp.dataset.src] = Number(inp.value) || 0; });
+
+      data.activeModules.metas = true;
+      data.goals.push({ id: crypto.randomUUID(), name, target, allocations });
+      document.getElementById('goalNameInput').value = '';
+      document.getElementById('goalTargetInput').value = '';
+      renderGoalInputs();
+      document.getElementById('goalSumHint').textContent = 'Suma actual: 0% (debe sumar 100%)';
+      document.getElementById('goalSumHint').className = 'text-xs font-semibold text-amber-400';
+      saveData();
+      renderAll();
+    });
+
+    // Cerrar mes: conserva gastos fijos, borra variables y extras, acumula saldo
+    document.getElementById('closeMonthBtn').addEventListener('click', () => {
+      const extrasSum = data.extras.reduce((s, x) => s + x.amount, 0);
+      const expSum = data.expenses.reduce((s, x) => s + x.amount, 0);
+      const savSum = data.savings.reduce((s, x) => s + x.amount, 0);
+      const invSum = data.investments.reduce((s, x) => s + x.grossAmount, 0);
+
+      const net = (Number(data.salary || 0) + extrasSum) - expSum - savSum - invSum;
+      data.carryOver = (Number(data.carryOver) || 0) + net;
+      data.expenses = data.expenses.filter(x => x.type === 'fijo');
+      data.extras = [];
+      saveData();
+      renderAll();
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      data = structuredClone(DEFAULT_DATA);
+      saveData();
+      renderGoalInputs();
+      renderAll();
+    });
+
+    function removeItem(arrKey, id) {
+      data[arrKey] = data[arrKey].filter(x => x.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    function renderHomeDynamicCards() {
+      const grid = document.getElementById('homeCardsGrid');
+      while (grid.children.length > 2) {
+        grid.removeChild(grid.lastChild);
+      }
+
+      const extrasSum = data.extras.reduce((s, x) => s + x.amount, 0);
+      const totalIncome = Number(data.salary || 0) + extrasSum;
+      const expSum = data.expenses.reduce((s, x) => s + x.amount, 0);
+      const savSum = data.savings.reduce((s, x) => s + x.amount, 0);
+      const invNetSum = data.investments.reduce((s, x) => s + x.netAmount, 0);
+      const goalsSum = data.goals.reduce((s, x) => s + x.target, 0);
+      const availableCash = (Number(data.carryOver) || 0) + totalIncome - expSum - savSum - data.investments.reduce((s, x) => s + x.grossAmount, 0);
+
+      const hasAnyModule = data.activeModules.ahorro || data.activeModules.inversiones || data.activeModules.metas || data.expenses.length > 0;
+      if (hasAnyModule) {
+        const cashCard = document.createElement('div');
+        cashCard.className = 'bg-cardBase border border-lineBase rounded-2xl p-4';
+        cashCard.innerHTML = `
+          <p class="text-xs text-slate-400">Efectivo Disponible</p>
+          <p class="text-2xl font-bold text-amber-300 mt-1">${money(availableCash)}</p>
+          <p class="text-xs text-slate-400 mt-1">Gastos: ${money(expSum)}</p>
+        `;
+        grid.appendChild(cashCard);
+      }
+
+      if (data.activeModules.ahorro) {
+        const savCard = document.createElement('div');
+        savCard.className = 'bg-cardBase border border-lineBase rounded-2xl p-4';
+        savCard.innerHTML = `
+          <p class="text-xs text-slate-400">Ahorro</p>
+          <p class="text-2xl font-bold text-emerald-400 mt-1">${money(savSum)}</p>
+          <p class="text-xs text-slate-400 mt-1">${data.savings.length} registro(s)</p>
+        `;
+        grid.appendChild(savCard);
+      }
+
+      if (data.activeModules.inversiones) {
+        const invCard = document.createElement('div');
+        invCard.className = 'bg-cardBase border border-lineBase rounded-2xl p-4';
+        invCard.innerHTML = `
+          <p class="text-xs text-slate-400">Inversiones</p>
+          <p class="text-2xl font-bold text-indigo-400 mt-1">${money(invNetSum)}</p>
+          <p class="text-xs text-slate-400 mt-1">${data.investments.length} posición(es)</p>
+        `;
+        grid.appendChild(invCard);
+      }
+
+      if (data.activeModules.metas) {
+        const goalCard = document.createElement('div');
+        goalCard.className = 'bg-cardBase border border-lineBase rounded-2xl p-4';
+        goalCard.innerHTML = `
+          <p class="text-xs text-slate-400">Metas</p>
+          <p class="text-2xl font-bold text-cyan-400 mt-1">${money(goalsSum)}</p>
+          <p class="text-xs text-slate-400 mt-1">${data.goals.length} meta(s)</p>
+        `;
+        grid.appendChild(goalCard);
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('userNameInput').value = data.userName;
+      document.getElementById('greetingName').textContent = data.userName;
+      document.getElementById('salaryInput').value = data.salary || '';
+      document.getElementById('salaryDisplay').textContent = money(data.salary);
+
+      const extrasSum = data.extras.reduce((s, x) => s + x.amount, 0);
+      const totalIncome = Number(data.salary || 0) + extrasSum;
+      const expSum = data.expenses.reduce((s, x) => s + x.amount, 0);
+      const savSum = data.savings.reduce((s, x) => s + x.amount, 0);
+      const invNetSum = data.investments.reduce((s, x) => s + x.netAmount, 0);
+      const totalBalance = (Number(data.carryOver) || 0) + totalIncome - expSum + savSum + invNetSum;
+
+      document.getElementById('homeTotalBalance').textContent = money(totalBalance);
+      document.getElementById('homeTotalIncome').textContent = money(totalIncome);
+      document.getElementById('homeIncomeSub').textContent = `Salario: ${money(data.salary)} • Extra: ${money(extrasSum)}`;
+
+      document.getElementById('extrasList').innerHTML = data.extras.length
+        ? data.extras.map(x => `
+            <div class="flex justify-between items-center bg-cardAlt border border-lineBase rounded-xl px-3.5 py-2">
+              <span class="text-white">${x.desc}</span>
+              <div class="flex items-center gap-3">
+                <span class="text-emerald-400 font-semibold">+${money(x.amount)}</span>
+                <button onclick="removeItem('extras','${x.id}')" class="text-xs text-rose-400 cursor-pointer">Quitar</button>
+              </div>
+            </div>
+          `).join('')
+        : 'Sin ingresos extras registrados.';
+
+      const fixed = data.expenses.filter(x => x.type === 'fijo');
+      const variable = data.expenses.filter(x => x.type === 'variable');
+
+      document.getElementById('fixedExpensesList').innerHTML = fixed.length
+        ? fixed.map(x => `
+            <div class="flex justify-between items-center bg-cardAlt border border-lineBase rounded-xl px-3 py-2">
+              <span class="text-white">${x.name}</span>
+              <div class="flex items-center gap-2.5">
+                <span class="text-rose-400 font-semibold">${money(x.amount)}</span>
+                <button onclick="removeItem('expenses','${x.id}')" class="text-xs text-slate-400 cursor-pointer">✕</button>
+              </div>
+            </div>
+          `).join('')
+        : 'Sin gastos fijos.';
+
+      document.getElementById('variableExpensesList').innerHTML = variable.length
+        ? variable.map(x => `
+            <div class="flex justify-between items-center bg-cardAlt border border-lineBase rounded-xl px-3 py-2">
+              <span class="text-white">${x.name}</span>
+              <div class="flex items-center gap-2.5">
+                <span class="text-rose-400 font-semibold">${money(x.amount)}</span>
+                <button onclick="removeItem('expenses','${x.id}')" class="text-xs text-slate-400 cursor-pointer">✕</button>
+              </div>
+            </div>
+          `).join('')
+        : 'Sin gastos variables.';
+
+      document.getElementById('savingsList').innerHTML = data.savings.length
+        ? data.savings.map(x => `
+            <div class="flex justify-between items-center bg-cardAlt border border-lineBase rounded-xl px-3.5 py-2.5">
+              <div>
+                <p class="text-white font-semibold">${x.name}</p>
+                <p class="text-xs text-slate-400">${x.percent > 0 ? `${x.percent}% del ingreso fijo` : 'Monto manual'}${x.hasReturn ? ` • Retorno: ${x.annualReturn}% anual` : ''}</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-emerald-400 font-bold">${money(x.amount)}</span>
+                <button onclick="removeItem('savings','${x.id}')" class="text-xs text-rose-400 cursor-pointer">Eliminar</button>
+              </div>
+            </div>
+          `).join('')
+        : 'Sin ahorros agregados.';
+
+      document.getElementById('investmentsList').innerHTML = data.investments.length
+        ? data.investments.map(x => `
+            <div class="flex justify-between items-center bg-cardAlt border border-lineBase rounded-xl px-3.5 py-2.5">
+              <div>
+                <p class="text-white font-semibold">${x.ticker} <span class="text-xs text-emerald-400">(${x.broker})</span></p>
+                <p class="text-xs text-slate-400">Bruto: ${money(x.grossAmount)} • Comisión: ${money(x.fee)}</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-indigo-300 font-bold">Neto: ${money(x.netAmount)}</span>
+                <button onclick="removeItem('investments','${x.id}')" class="text-xs text-rose-400 cursor-pointer">Eliminar</button>
+              </div>
+            </div>
+          `).join('')
+        : 'Sin inversiones registradas.';
+
+      document.getElementById('goalsList').innerHTML = data.goals.length
+        ? data.goals.map(g => {
+            const detail = Object.entries(g.allocations).filter(([, p]) => p > 0).map(([k, p]) => `${k}: ${p}%`).join(' • ');
+            return `
+              <div class="bg-cardAlt border border-lineBase rounded-xl p-3.5">
+                <div class="flex justify-between items-center">
+                  <span class="text-white font-semibold">${g.name}</span>
+                  <div class="flex items-center gap-3">
+                    <span class="text-cyan-400 font-bold">${money(g.target)}</span>
+                    <button onclick="removeItem('goals','${g.id}')" class="text-xs text-rose-400 cursor-pointer">Eliminar</button>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${detail}</p>
+              </div>
+            `;
+          }).join('')
+        : 'Sin metas creadas.';
+
+      renderHomeDynamicCards();
+    }
+
+    // Ciclo de 30 segundos
+    setInterval(() => {
+      updateFeePreview();
+      renderAll();
+    }, 30000);
+
+    // Registro del Service Worker para instalación PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+
+    rotateQuote();
+    renderGoalInputs();
+    updateFeePreview();
+    renderAll();
+  </script>
+</body>
+</html>
