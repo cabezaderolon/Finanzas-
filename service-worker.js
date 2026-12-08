@@ -1,10 +1,12 @@
-const CACHE_NAME = 'finanzas-publica-v2';
+const CACHE_NAME = 'finanzas-publica-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './offline.html',
-  './24049.png'
+  './24049.png',
+  './icono-192.png',
+  './icono-512.png'
 ];
 
 self.addEventListener('install', event => {
