@@ -1,6 +1,6 @@
 {
   "name": "Finanzas, Inversiones y Ahorro",
-  "short_name": "Finanzas PWA",
+  "short_name": "Finanzas",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
