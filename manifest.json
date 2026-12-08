@@ -1,6 +1,6 @@
 {
   "name": "Finanzas y Ahorro",
-  "short_name": "Finanzas ASTAS",
+  "short_name": "Finanzas",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
