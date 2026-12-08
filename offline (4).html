@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Sin conexión — Ahorro y Finanzas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: #0b1020;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .offline-screen {
+      width: 100vw;
+      min-height: 100vh;
+      background-color: #0b1020;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 18px;
+    }
+    .offline-face {
+      width: 500px;
+      height: 500px;
+      object-fit: contain;
+      display: block;
+    }
+    .offline-message {
+      max-width: 420px;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      font-weight: 500;
+      color: #BDBEC1;
+    }
+    .offline-retry {
+      margin-top: 6px;
+      background-color: #162032;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="offline-screen">
+    <img src="./24049.png" alt="Carita triste" class="offline-face" />
+    <p class="offline-message">No eres tú, soy yo, estoy experimentando un problema</p>
+    <button type="button" class="offline-retry" onclick="window.location.reload()">Reintentar</button>
+  </main>
+</body>
+</html>
