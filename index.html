@@ -32,7 +32,97 @@
     </script>
     <style>
         body {
-  
+  #appOpenSplash {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: #0b1020;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+#appOpenSplash.hide-splash {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.splash-stage {
+    position: relative;
+    width: 132px;
+    height: 150px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.splash-coin {
+    position: absolute;
+    top: -36px;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #fde047, #eab308);
+    border: 2px solid #fef08a;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+    animation: coinDropIn 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.splash-icon {
+    width: 96px;
+    height: 96px;
+    border-radius: 22px;
+    object-fit: cover;
+    animation: iconCoinAgitate 1.25s ease-in-out 0.35s both;
+}
+@keyframes coinDropIn {
+    0% {
+        top: -36px;
+        opacity: 0;
+        transform: scale(0.85) rotateY(0deg);
+    }
+    25% {
+        opacity: 1;
+    }
+    75% {
+        top: 26px;
+        opacity: 1;
+        transform: scale(1) rotateY(360deg);
+    }
+    100% {
+        top: 44px;
+        opacity: 0;
+        transform: scale(0.55) rotateY(540deg);
+    }
+}
+@keyframes iconCoinAgitate {
+    0%, 25% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    33% {
+        transform: translate(-5px, -3px) rotate(-7deg) scale(1.04);
+    }
+    41% {
+        transform: translate(5px, 2px) rotate(7deg) scale(1.04);
+    }
+    49% {
+        transform: translate(-6px, 2px) rotate(-8deg) scale(1.03);
+    }
+    57% {
+        transform: translate(6px, -2px) rotate(8deg) scale(1.03);
+    }
+    65% {
+        transform: translate(-4px, 1px) rotate(-5deg) scale(1.02);
+    }
+    73% {
+        transform: translate(4px, -1px) rotate(5deg) scale(1.02);
+    }
+    85% {
+        transform: translate(-2px, 0) rotate(-2deg) scale(1.01);
+    }
+    100% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+}
+
             font-family: 'Inter', sans-serif;
             background-color: #0b1020;
             color: #f8fafc;
@@ -5681,6 +5771,23 @@
             }
             renderGoalsList();
         }
+        <div id="appOpenSplash" aria-hidden="true">
+    <div class="splash-stage">
+        <span class="splash-coin"></span>
+        <img src="./icono-192.png" alt="" class="splash-icon">
+    </div>
+</div>
+<script>
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+            const splash = document.getElementById('appOpenSplash');
+            if (!splash) return;
+            splash.classList.add('hide-splash');
+            setTimeout(() => splash.remove(), 400);
+        }, 1650);
+    });
+</script>
+<script>
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./service-worker.js').catch(() => {});
