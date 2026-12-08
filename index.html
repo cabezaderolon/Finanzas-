@@ -58,6 +58,8 @@ body {
   background: #334155;
   border-radius: 9999px;
 }
+
+/* Animaciones de paneles y estado offline */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
@@ -120,6 +122,98 @@ body {
 }
 .modal-backdrop.modal-closing > div {
   animation: modalDialogOut 0.18s ease-in forwards;
+}
+
+/* Splash de apertura con moneda e ícono */
+#appOpenSplash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #0b1020;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+#appOpenSplash.hide-splash {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.splash-stage {
+  position: relative;
+  width: 132px;
+  height: 150px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.splash-coin {
+  position: absolute;
+  top: -36px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #fde047, #eab308);
+  border: 2px solid #fef08a;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+  animation: coinDropIn 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.splash-icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  object-fit: cover;
+  animation: iconCoinAgitate 1.25s ease-in-out 0.35s both;
+}
+@keyframes coinDropIn {
+  0% {
+    top: -36px;
+    opacity: 0;
+    transform: scale(0.85) rotateY(0deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    top: 26px;
+    opacity: 1;
+    transform: scale(1) rotateY(360deg);
+  }
+  100% {
+    top: 44px;
+    opacity: 0;
+    transform: scale(0.55) rotateY(540deg);
+  }
+}
+@keyframes iconCoinAgitate {
+  0%, 25% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  33% {
+    transform: translate(-5px, -3px) rotate(-7deg) scale(1.04);
+  }
+  41% {
+    transform: translate(5px, 2px) rotate(7deg) scale(1.04);
+  }
+  49% {
+    transform: translate(-6px, 2px) rotate(-8deg) scale(1.03);
+  }
+  57% {
+    transform: translate(6px, -2px) rotate(8deg) scale(1.03);
+  }
+  65% {
+    transform: translate(-4px, 1px) rotate(-5deg) scale(1.02);
+  }
+  73% {
+    transform: translate(4px, -1px) rotate(5deg) scale(1.02);
+  }
+  85% {
+    transform: translate(-2px, 0) rotate(-2deg) scale(1.01);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
 }
 </style>
 </head>
@@ -1277,6 +1371,14 @@ body {
       </label>
     </div>
     <p id="backupModalFeedback" class="text-xs text-center font-semibold text-emerald-400 hidden"></p>
+  </div>
+</div>
+
+<!-- Splash de inicio -->
+<div id="appOpenSplash" aria-hidden="true">
+  <div class="splash-stage">
+    <span class="splash-coin"></span>
+    <img src="./icono-192.png" alt="" class="splash-icon">
   </div>
 </div>
 
@@ -4315,18 +4417,19 @@ function saveEditedSalary() {
 
 function addExtraIncome(event) {
   event.preventDefault();
-  const name = document.getElementById('extraIncomeName').value.trim();
-  const amount = parseFloat(document.getElementById('extraIncomeAmount').value);
+  const nameEl = document.getElementById('extraIncomeName');
+  const amtEl = document.getElementById('extraIncomeAmount');
+  const name = nameEl.value.trim();
+  const amount = parseFloat(amtEl.value);
   if (!name || isNaN(amount) || amount <= 0) return;
 
   state.ingresosExtras.push({
-    id: 'inc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    id: 'inc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
     name,
     amount: Number(amount.toFixed(2))
   });
-
-  document.getElementById('extraIncomeName').value = '';
-  document.getElementById('extraIncomeAmount').value = '';
+  nameEl.value = '';
+  amtEl.value = '';
   saveState();
   renderAll();
 }
@@ -4343,57 +4446,61 @@ function renderExtraIncomes() {
   list.innerHTML = '';
 
   if (!state.ingresosExtras.length) {
-    list.innerHTML = `<p class="text-xs text-slate-500 py-2">No hay ingresos extras registrados este mes.</p>`;
+    list.innerHTML = `<p class="text-xs text-slate-500 py-2">No hay ingresos extras registrados en este mes.</p>`;
     return;
   }
 
   state.ingresosExtras.forEach(item => {
-    const row = document.createElement('div');
-    row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border border-slate-800/90';
-    row.innerHTML = `
-      <div class="min-w-0">
+    const div = document.createElement('div');
+    div.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/75 border border-slate-800';
+    div.innerHTML = `
+      <div class="min-w-0 pr-2">
         <p class="text-sm font-semibold text-white truncate">${escapeHTML(item.name)}</p>
-        <span class="text-[11px] text-emerald-400 font-medium">Ingreso Extra</span>
+        <span class="text-[11px] text-emerald-400">Ingreso Extra</span>
       </div>
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         <span class="text-sm font-extrabold text-emerald-400">+${formatMoney(item.amount)}</span>
         <button type="button" onclick="deleteExtraIncome('${item.id}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
         </button>
       </div>
     `;
-    list.appendChild(row);
+    list.appendChild(div);
   });
   safeRenderIcons();
 }
 
 function addExpense(event) {
   event.preventDefault();
-  const name = document.getElementById('newExpenseName').value.trim();
-  const amount = parseFloat(document.getElementById('newExpenseAmount').value);
-  const type = document.getElementById('newExpenseType').value;
+  const nameEl = document.getElementById('newExpenseName');
+  const amtEl = document.getElementById('newExpenseAmount');
+  const typeEl = document.getElementById('newExpenseType');
+
+  const name = nameEl.value.trim();
+  const amount = parseFloat(amtEl.value);
+  const type = typeEl.value === 'Fijo' ? 'Fijo' : 'Variable';
   if (!name || isNaN(amount) || amount <= 0) return;
 
   state.gastos.push({
-    id: 'exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    id: 'exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
     name,
     amount: Number(amount.toFixed(2)),
     type
   });
 
-  document.getElementById('newExpenseName').value = '';
-  document.getElementById('newExpenseAmount').value = '';
+  nameEl.value = '';
+  amtEl.value = '';
   saveState();
   renderAll();
 }
 
 function openEditExpenseModal(id) {
-  const g = state.gastos.find(item => item.id === id);
+  const g = state.gastos.find(x => x.id === id);
   if (!g) return;
   document.getElementById('editExpenseId').value = g.id;
   document.getElementById('editExpenseNameInput').value = g.name;
   document.getElementById('editExpenseAmountInput').value = g.amount;
-  document.getElementById('editExpenseTypeInput').value = g.type;
+  document.getElementById('editExpenseTypeInput').value = g.type === 'Fijo' ? 'Fijo' : 'Variable';
   openModalSmooth('editExpenseModal');
 }
 
@@ -4403,15 +4510,18 @@ function closeEditExpenseModal() {
 
 function saveEditedExpense() {
   const id = document.getElementById('editExpenseId').value;
-  const g = state.gastos.find(item => item.id === id);
+  const g = state.gastos.find(x => x.id === id);
   if (!g) return;
+
   const name = document.getElementById('editExpenseNameInput').value.trim();
   const amount = parseFloat(document.getElementById('editExpenseAmountInput').value);
-  const type = document.getElementById('editExpenseTypeInput').value;
+  const type = document.getElementById('editExpenseTypeInput').value === 'Fijo' ? 'Fijo' : 'Variable';
   if (!name || isNaN(amount) || amount < 0) return;
+
   g.name = name;
   g.amount = Number(amount.toFixed(2));
   g.type = type;
+
   saveState();
   renderAll();
   closeEditExpenseModal();
@@ -4423,7 +4533,7 @@ function deleteExpense(id) {
   renderAll();
 }
 
-function renderExpenses() {
+function renderExpensesList() {
   const container = document.getElementById('expensesListContainer');
   if (!container) return;
   container.innerHTML = '';
@@ -4436,21 +4546,21 @@ function renderExpenses() {
   state.gastos.forEach(g => {
     const isFixed = g.type === 'Fijo';
     const row = document.createElement('div');
-    row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950/85 border border-slate-800/90 gap-2';
+    row.className = 'flex items-center justify-between p-3.5 rounded-xl bg-slate-950/85 border border-slate-800';
     row.innerHTML = `
-      <div class="min-w-0">
-        <p class="text-sm font-semibold text-white truncate">${escapeHTML(g.name)}</p>
-        <span class="inline-block text-[11px] px-2 py-0.5 rounded mt-0.5 font-semibold ${
+      <div class="min-w-0 pr-2">
+        <p class="text-sm font-bold text-white truncate">${escapeHTML(g.name)}</p>
+        <span class="inline-block text-[11px] px-2 py-0.5 rounded-md font-semibold mt-0.5 ${
           isFixed ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'
         }">${escapeHTML(g.type)}</span>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="text-sm font-extrabold text-rose-400">-${formatMoney(g.amount)}</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="text-sm font-extrabold text-rose-400 mr-1">-${formatMoney(g.amount)}</span>
         <button type="button" onclick="openEditExpenseModal('${g.id}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 transition cursor-pointer">
           <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
         </button>
         <button type="button" onclick="deleteExpense('${g.id}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
-          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
         </button>
       </div>
     `;
@@ -4460,59 +4570,53 @@ function renderExpenses() {
 }
 
 function renderSavingsProjection() {
+  const sav = computeSavingsSummary();
   const tbody = document.getElementById('ahorroProjectionTable');
   if (!tbody) return;
-  const sav = computeSavingsSummary();
+
+  const startPrev = sav.totalPrevBalance;
+  const monthly = sav.totalMonthlyContribution;
+  const aprDec = sav.weightedApr / 100;
 
   const horizons = [
-    { label: '1 Año', years: 1, months: 12 },
-    { label: '3 Años', years: 3, months: 36 },
-    { label: '5 Años', years: 5, months: 60 },
-    { label: '10 Años', years: 10, months: 120 }
+    { label: '6 Meses', months: 6 },
+    { label: '1 Año', months: 12 },
+    { label: '3 Años', months: 36 },
+    { label: '5 Años', months: 60 },
+    { label: '10 Años', months: 120 }
   ];
 
   tbody.innerHTML = '';
-  let yr1Projected = 0;
-
   horizons.forEach(h => {
-    let totalCapital = 0;
-    let totalProjected = 0;
+    const years = h.months / 12;
+    const rMonthly = aprDec / 12;
+    const capital = startPrev + (monthly * h.months);
+    const compounded = (startPrev * Math.pow(1 + aprDec, years)) +
+      (rMonthly > 0 ? monthly * ((Math.pow(1 + rMonthly, h.months) - 1) / rMonthly) : monthly * h.months);
+    const yieldAmt = Math.max(0, compounded - capital);
 
-    sav.accounts.forEach(acc => {
-      const rAnnual = acc.annualPct / 100;
-      const rMonthly = rAnnual / 12;
-      const cap = acc.balancePrev + (acc.monthlyContrib * h.months);
-      const fvPrev = acc.balancePrev * Math.pow(1 + rAnnual, h.years);
-      const fvContrib = rMonthly > 0
-        ? acc.monthlyContrib * ((Math.pow(1 + rMonthly, h.months) - 1) / rMonthly)
-        : acc.monthlyContrib * h.months;
-
-      totalCapital += cap;
-      totalProjected += (fvPrev + fvContrib);
-    });
-
-    if (h.years === 1) yr1Projected = totalProjected;
-    const yieldAmt = totalProjected - totalCapital;
+    if (h.months === 12) {
+      document.getElementById('ahorroYear1Badge').textContent = `1 Año: ${formatMoney(compounded)}`;
+    }
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td class="py-2.5 px-3 font-bold text-white">${h.label}</td>
-      <td class="py-2.5 px-3 text-slate-300">${formatMoney(totalCapital)}</td>
+      <td class="py-2.5 px-3 text-slate-300">${formatMoney(capital)}</td>
       <td class="py-2.5 px-3 font-semibold text-emerald-400">+${formatMoney(yieldAmt)}</td>
-      <td class="py-2.5 px-3 text-right font-extrabold text-amber-300">${formatMoney(totalProjected)}</td>
+      <td class="py-2.5 px-3 text-right font-extrabold text-amber-400">${formatMoney(compounded)}</td>
     `;
     tbody.appendChild(tr);
   });
 
-  const yr1Badge = document.getElementById('ahorroYear1Badge');
-  if (yr1Badge) yr1Badge.textContent = `1 Año: ${formatMoney(yr1Projected)}`;
+  document.getElementById('ahorroTableYieldCol').textContent = `Rendimiento Est. (${sav.weightedApr.toFixed(1)}% Anual)`;
 }
 
 function toggleGoalFormPanel(forceOpen = null) {
   goalFormExpanded = typeof forceOpen === 'boolean' ? forceOpen : !goalFormExpanded;
-  const card = document.getElementById('newGoalFormCard');
+  const formCard = document.getElementById('newGoalFormCard');
   const openBtn = document.getElementById('btnOpenGoalComposer');
-  if (card) card.classList.toggle('hidden', !goalFormExpanded);
+  if (formCard) formCard.classList.toggle('hidden', !goalFormExpanded);
   if (openBtn) openBtn.classList.toggle('hidden', goalFormExpanded);
   if (goalFormExpanded) {
     renderGoalDraftRows();
@@ -4531,41 +4635,30 @@ function getGoalTopGroupOptions() {
 }
 
 function getGoalSubOptionsForTopGroup(topGroup) {
+  const sav = computeSavingsSummary();
   if (topGroup === 'efectivo') {
-    return [{ value: 'CASH_AVAILABLE', label: 'Efectivo Disponible del Mes' }];
+    return [{ value: 'CASH_AVAILABLE', label: 'Efectivo Disponible' }];
   }
   if (topGroup === 'ahorro') {
-    const sav = computeSavingsSummary();
-    const opts = sav.accounts.map(acc => ({
-      value: `SAV_ACC:${acc.id}`,
-      label: `${acc.name} (${acc.annualPct}% anual)`
+    return sav.accounts.map((acc, idx) => ({
+      value: `SAV_${acc.id}`,
+      label: `${acc.name || `Ahorro ${idx + 1}`}`
     }));
-    opts.push({ value: 'SAVINGS_TOTAL', label: 'Total Consolidado de Ahorros' });
-    return opts;
   }
   if (topGroup === 'acciones') {
     return state.assets
       .filter(a => inferAssetClass(a) === 'acciones')
-      .map(a => ({
-        value: a.symbol,
-        label: `${a.symbol} — ${a.name}${(Number(a.quantity) || 0) > 0 ? ` (${formatUnits(a.quantity)} unid.)` : ''}`
-      }));
+      .map(a => ({ value: a.symbol, label: `${a.symbol} — ${a.name}` }));
   }
   if (topGroup === 'etf') {
     return state.assets
       .filter(a => inferAssetClass(a) === 'etf')
-      .map(a => ({
-        value: a.symbol,
-        label: `${a.symbol} — ${a.name}${(Number(a.quantity) || 0) > 0 ? ` (${formatUnits(a.quantity)} unid.)` : ''}`
-      }));
+      .map(a => ({ value: a.symbol, label: `${a.symbol} — ${a.name}` }));
   }
   if (topGroup === 'cripto') {
     return state.assets
       .filter(a => inferAssetClass(a) === 'crypto')
-      .map(a => ({
-        value: a.symbol,
-        label: `${a.symbol} — ${a.name}${(Number(a.quantity) || 0) > 0 ? ` (${formatUnits(a.quantity)} ${a.ticker})` : ''}`
-      }));
+      .map(a => ({ value: a.symbol, label: `${a.symbol} — ${a.name}` }));
   }
   return [];
 }
@@ -4577,11 +4670,8 @@ function ensureValidSubKeyForRow(row) {
     return;
   }
   if (!opts.some(o => o.value === row.subKey)) {
-    const heldMatch = opts.find(o => {
-      const a = state.assets.find(x => x.symbol === o.value);
-      return a && (Number(a.quantity) || 0) > 0;
-    });
-    row.subKey = heldMatch ? heldMatch.value : opts[0].value;
+    const withBalance = opts.find(o => getGoalSourceValueNative(row.topGroup, o.value) > 0);
+    row.subKey = withBalance ? withBalance.value : opts[0].value;
   }
 }
 
@@ -4592,13 +4682,9 @@ function getGoalSourceValueNative(topGroup, subKey) {
   }
   if (topGroup === 'ahorro') {
     const sav = computeSavingsSummary();
-    if (!subKey || subKey === 'SAVINGS_TOTAL') return Math.max(0, sav.totalCurrentSavings);
-    if (subKey.startsWith('SAV_ACC:')) {
-      const accId = subKey.replace('SAV_ACC:', '');
-      const found = sav.accounts.find(a => a.id === accId);
-      return Math.max(0, Number(found?.currentTotal) || 0);
-    }
-    return Math.max(0, sav.totalCurrentSavings);
+    const accId = String(subKey || '').replace(/^SAV_/, '');
+    const found = sav.accounts.find(a => a.id === accId);
+    return Math.max(0, Number(found?.currentTotal) || 0);
   }
   const asset = state.assets.find(a => a.symbol === subKey);
   if (!asset) return 0;
@@ -4612,42 +4698,55 @@ function getGoalSourceLabel(topGroup, subKey) {
   return found ? `${groupLabel}: ${found.label}` : groupLabel;
 }
 
-function rebalanceGoalRowsTo100(changedIndex) {
+function rebalanceGoalRowsTo100(changedIndex = null) {
   if (!goalDraftRows.length) return;
   if (goalDraftRows.length === 1) {
     goalDraftRows[0].percentage = 100;
     return;
   }
 
-  let changedVal = Number(goalDraftRows[changedIndex].percentage);
-  if (isNaN(changedVal) || changedVal < 0) changedVal = 0;
-  if (changedVal > 100) changedVal = 100;
-  goalDraftRows[changedIndex].percentage = Number(changedVal.toFixed(2));
+  if (changedIndex === null || changedIndex < 0 || changedIndex >= goalDraftRows.length) {
+    const base = Math.floor(100 / goalDraftRows.length);
+    let rem = 100 - (base * goalDraftRows.length);
+    goalDraftRows.forEach((r, idx) => {
+      r.percentage = base + (idx === 0 ? rem : 0);
+    });
+    return;
+  }
 
-  const remaining = Math.max(0, Number((100 - goalDraftRows[changedIndex].percentage).toFixed(2)));
-  const otherIndices = goalDraftRows.map((_, idx) => idx).filter(idx => idx !== changedIndex);
-  const otherCurrentSum = otherIndices.reduce((acc, idx) => acc + (Number(goalDraftRows[idx].percentage) || 0), 0);
+  let fixedVal = Math.max(0, Math.min(100, Number(goalDraftRows[changedIndex].percentage) || 0));
+  goalDraftRows[changedIndex].percentage = fixedVal;
 
-  if (otherCurrentSum > 0) {
+  const others = goalDraftRows.map((_, i) => i).filter(i => i !== changedIndex);
+  const remainingTarget = Math.max(0, 100 - fixedVal);
+
+  if (fixedVal >= 100) {
+    goalDraftRows[changedIndex].percentage = 100;
+    others.forEach(i => { goalDraftRows[i].percentage = 0; });
+    return;
+  }
+
+  const currentOthersSum = others.reduce((s, i) => s + (Number(goalDraftRows[i].percentage) || 0), 0);
+  if (currentOthersSum > 0) {
     let running = 0;
-    otherIndices.forEach((idx, pos) => {
-      if (pos === otherIndices.length - 1) {
-        goalDraftRows[idx].percentage = Math.max(0, Number((remaining - running).toFixed(2)));
+    others.forEach((idx, pos) => {
+      if (pos === others.length - 1) {
+        goalDraftRows[idx].percentage = Math.max(0, Number((remainingTarget - running).toFixed(1)));
       } else {
-        const share = Number(((Number(goalDraftRows[idx].percentage) / otherCurrentSum) * remaining).toFixed(2));
+        const share = Number(((Number(goalDraftRows[idx].percentage) / currentOthersSum) * remainingTarget).toFixed(1));
         goalDraftRows[idx].percentage = share;
         running += share;
       }
     });
   } else {
-    const even = Number((remaining / otherIndices.length).toFixed(2));
+    const each = Number((remainingTarget / others.length).toFixed(1));
     let running = 0;
-    otherIndices.forEach((idx, pos) => {
-      if (pos === otherIndices.length - 1) {
-        goalDraftRows[idx].percentage = Math.max(0, Number((remaining - running).toFixed(2)));
+    others.forEach((idx, pos) => {
+      if (pos === others.length - 1) {
+        goalDraftRows[idx].percentage = Math.max(0, Number((remainingTarget - running).toFixed(1)));
       } else {
-        goalDraftRows[idx].percentage = even;
-        running += even;
+        goalDraftRows[idx].percentage = each;
+        running += each;
       }
     });
   }
@@ -4655,40 +4754,20 @@ function rebalanceGoalRowsTo100(changedIndex) {
 
 function addGoalDraftRow() {
   goalDraftRows.push({ topGroup: 'ahorro', subKey: '', percentage: 0 });
-  const even = Number((100 / goalDraftRows.length).toFixed(2));
-  let running = 0;
-  goalDraftRows.forEach((r, idx) => {
-    ensureValidSubKeyForRow(r);
-    if (idx === goalDraftRows.length - 1) {
-      r.percentage = Math.max(0, Number((100 - running).toFixed(2)));
-    } else {
-      r.percentage = even;
-      running += even;
-    }
-  });
+  rebalanceGoalRowsTo100(null);
   renderGoalDraftRows();
 }
 
 function removeGoalDraftRow(index) {
   if (goalDraftRows.length <= 1) return;
   goalDraftRows.splice(index, 1);
-  const even = Number((100 / goalDraftRows.length).toFixed(2));
-  let running = 0;
-  goalDraftRows.forEach((r, idx) => {
-    ensureValidSubKeyForRow(r);
-    if (idx === goalDraftRows.length - 1) {
-      r.percentage = Math.max(0, Number((100 - running).toFixed(2)));
-    } else {
-      r.percentage = even;
-      running += even;
-    }
-  });
+  rebalanceGoalRowsTo100(null);
   renderGoalDraftRows();
 }
 
-function onGoalRowTopGroupChange(index, newTopGroup) {
+function onGoalRowTopGroupChange(index, newGroup) {
   if (!goalDraftRows[index]) return;
-  goalDraftRows[index].topGroup = newTopGroup;
+  goalDraftRows[index].topGroup = newGroup;
   goalDraftRows[index].subKey = '';
   ensureValidSubKeyForRow(goalDraftRows[index]);
   renderGoalDraftRows();
@@ -4703,7 +4782,7 @@ function onGoalRowSubKeyChange(index, newSubKey) {
 function onGoalRowPctChange(index, rawPct) {
   if (!goalDraftRows[index]) return;
   const parsed = parseFloat(rawPct);
-  goalDraftRows[index].percentage = isNaN(parsed) ? 0 : parsed;
+  goalDraftRows[index].percentage = isNaN(parsed) ? 0 : Math.max(0, Math.min(100, parsed));
   rebalanceGoalRowsTo100(index);
   renderGoalDraftRows();
 }
@@ -4714,12 +4793,12 @@ function renderGoalDraftRows() {
   if (!container) return;
 
   goalDraftRows.forEach(r => ensureValidSubKeyForRow(r));
-  const totalPct = goalDraftRows.reduce((acc, r) => acc + (Number(r.percentage) || 0), 0);
+  const totalPct = goalDraftRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0);
 
   if (badge) {
-    const isOk = Math.abs(totalPct - 100) < 0.05;
-    badge.textContent = `Suma: ${totalPct.toFixed(totalPct % 1 === 0 ? 0 : 2)}%`;
-    badge.className = isOk
+    const is100 = Math.abs(totalPct - 100) < 0.2;
+    badge.textContent = `Suma: ${totalPct.toFixed(0)}%`;
+    badge.className = is100
       ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
       : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
   }
@@ -4732,47 +4811,40 @@ function renderGoalDraftRows() {
     const availNative = getGoalSourceValueNative(row.topGroup, row.subKey);
 
     const div = document.createElement('div');
-    div.className = 'p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5';
+    div.className = 'p-3 rounded-xl bg-slate-950/90 border border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center';
 
     div.innerHTML = `
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-        <div class="sm:col-span-4">
-          <label class="block text-[10px] uppercase text-slate-400 mb-1">Categoría</label>
-          <select onchange="onGoalRowTopGroupChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-violet-400">
-            ${topOptions.map(op => `<option value="${op.value}" ${op.value === row.topGroup ? 'selected' : ''}>${op.label}</option>`).join('')}
-          </select>
-        </div>
+      <div class="sm:col-span-3">
+        <label class="block text-[10px] uppercase text-slate-400 mb-1">Categoría</label>
+        <select onchange="onGoalRowTopGroupChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-violet-400">
+          ${topOptions.map(g => `<option value="${g.value}" ${row.topGroup === g.value ? 'selected' : ''}>${g.label}</option>`).join('')}
+        </select>
+      </div>
 
-        <div class="sm:col-span-5">
-          <label class="block text-[10px] uppercase text-slate-400 mb-1">Activo / Cuenta</label>
-          <select onchange="onGoalRowSubKeyChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-violet-400">
-            ${subOptions.length
-              ? subOptions.map(so => `<option value="${escapeHTML(so.value)}" ${so.value === row.subKey ? 'selected' : ''}>${escapeHTML(so.label)}</option>`).join('')
-              : `<option value="">Sin activos en esta categoría</option>`
-            }
-          </select>
-        </div>
+      <div class="sm:col-span-5">
+        <label class="block text-[10px] uppercase text-slate-400 mb-1">Cuenta / Activo</label>
+        <select onchange="onGoalRowSubKeyChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-violet-400">
+          ${subOptions.length
+            ? subOptions.map(o => `<option value="${escapeHTML(o.value)}" ${row.subKey === o.value ? 'selected' : ''}>${escapeHTML(o.label)}</option>`).join('')
+            : `<option value="">Sin activos en esta categoría</option>`}
+        </select>
+        <span class="block text-[10px] text-emerald-400 mt-1">Disponible: ${formatMoney(availNative)}</span>
+      </div>
 
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] uppercase text-slate-400 mb-1">% Asignado</label>
-          <div class="relative">
-            <input type="number" step="1" min="0" max="100" value="${row.percentage}" onchange="onGoalRowPctChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-2.5 pr-6 py-2 text-xs font-extrabold text-violet-300 focus:outline-none focus:border-violet-400">
-            <span class="absolute right-2 top-2 text-xs font-bold text-violet-400">%</span>
-          </div>
-        </div>
-
-        <div class="sm:col-span-1 flex sm:justify-end sm:pt-5">
-          ${goalDraftRows.length > 1 ? `
-            <button type="button" onclick="removeGoalDraftRow(${idx})" title="Quitar fila" class="p-2 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          ` : `<span class="text-[10px] text-slate-500 font-semibold">100%</span>`}
+      <div class="sm:col-span-3">
+        <label class="block text-[10px] uppercase text-slate-400 mb-1">Asignación (%)</label>
+        <div class="relative">
+          <input type="number" step="1" min="0" max="100" value="${row.percentage}" onchange="onGoalRowPctChange(${idx}, this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-2.5 pr-6 py-2 text-xs font-extrabold text-violet-300 focus:outline-none focus:border-violet-400">
+          <span class="absolute right-2.5 top-2 text-xs font-bold text-violet-400">%</span>
         </div>
       </div>
 
-      <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/70">
-        <span>Saldo actual en fuente:</span>
-        <strong class="text-emerald-400">${formatMoney(availNative)}</strong>
+      <div class="sm:col-span-1 flex sm:justify-end pt-4 sm:pt-5">
+        ${goalDraftRows.length > 1 ? `
+          <button type="button" onclick="removeGoalDraftRow(${idx})" title="Quitar fuente" class="p-2 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        ` : `<span class="text-[10px] text-slate-500 font-bold">100%</span>`}
       </div>
     `;
     container.appendChild(div);
@@ -4782,46 +4854,44 @@ function renderGoalDraftRows() {
 }
 
 function saveNewGoal() {
+  const nameEl = document.getElementById('goalNameInput');
+  const targetEl = document.getElementById('goalTargetInput');
   const errEl = document.getElementById('goalFormErrorMsg');
   errEl.classList.add('hidden');
 
-  const name = (document.getElementById('goalNameInput')?.value || '').trim();
-  const target = parseFloat(document.getElementById('goalTargetInput')?.value) || 0;
-
+  const name = nameEl.value.trim();
+  const target = parseFloat(targetEl.value);
   if (!name) {
     errEl.textContent = 'Escribe un nombre para tu meta.';
     errEl.classList.remove('hidden');
     return;
   }
-  if (!(target > 0)) {
+  if (isNaN(target) || target <= 0) {
     errEl.textContent = 'Ingresa un monto objetivo mayor que 0.';
     errEl.classList.remove('hidden');
     return;
   }
 
-  goalDraftRows.forEach(r => ensureValidSubKeyForRow(r));
-  const sumPct = goalDraftRows.reduce((acc, r) => acc + (Number(r.percentage) || 0), 0);
-  if (Math.abs(sumPct - 100) > 0.2) {
-    errEl.textContent = `La suma de porcentajes debe ser 100% (actual: ${sumPct.toFixed(1)}%).`;
-    errEl.classList.remove('hidden');
-    return;
-  }
+  rebalanceGoalRowsTo100(null);
+  const allocations = goalDraftRows.map(r => {
+    ensureValidSubKeyForRow(r);
+    return {
+      topGroup: r.topGroup,
+      subKey: r.subKey,
+      percentage: Number(r.percentage) || 0
+    };
+  });
 
   state.metas.push({
     id: 'goal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
     name,
     target: Number(target.toFixed(2)),
-    allocations: goalDraftRows.map(r => ({
-      topGroup: r.topGroup,
-      subKey: r.subKey,
-      percentage: Number(r.percentage) || 0
-    }))
+    allocations
   });
 
-  document.getElementById('goalNameInput').value = '';
-  document.getElementById('goalTargetInput').value = '';
-  goalDraftRows = [{ topGroup: 'efectivo', subKey: 'CASH_AVAILABLE', percentage: 100 }];
-  goalFormExpanded = false;
+  nameEl.value = '';
+  targetEl.value = '';
+  goalDraftRows = [{ topGroup: 'efectivo', subKey: '', percentage: 100 }];
   toggleGoalFormPanel(false);
 
   saveState();
@@ -4841,100 +4911,82 @@ function renderGoalsList() {
 
   if (!state.metas.length) {
     container.innerHTML = `
-      <div class="glass-card rounded-2xl p-6 text-center space-y-2 border-violet-500/20">
-        <p class="text-sm font-bold text-white">Aún no tienes metas creadas</p>
-        <p class="text-xs text-slate-400">Pulsa <strong>Agregar Meta</strong> arriba para crear tu primera meta con reparto automático al 100%.</p>
+      <div class="glass-card rounded-2xl p-6 text-center space-y-2 border-dashed border-slate-700">
+        <p class="text-sm font-bold text-slate-300">Aún no tienes metas financieras creadas</p>
+        <p class="text-xs text-slate-400">Pulsa <strong>Agregar Meta</strong> para vincular tu efectivo, ahorros o portafolio en grande.</p>
       </div>
     `;
     return;
   }
 
-  state.metas.forEach(goal => {
-    const target = Math.max(0.01, Number(goal.target) || 0);
-    const allocs = Array.isArray(goal.allocations) && goal.allocations.length
-      ? goal.allocations
+  state.metas.forEach(meta => {
+    const target = Math.max(1, Number(meta.target) || 1);
+    const allocs = Array.isArray(meta.allocations) && meta.allocations.length
+      ? meta.allocations
       : [{ topGroup: 'efectivo', subKey: 'CASH_AVAILABLE', percentage: 100 }];
 
-    let currentAssignedNative = 0;
-    const breakdownRows = allocs.map(al => {
+    let totalAssignedValue = 0;
+    const breakdownItems = allocs.map(al => {
       const pct = Number(al.percentage) || 0;
       const sourceAvail = getGoalSourceValueNative(al.topGroup, al.subKey);
-      const goalSliceTarget = target * (pct / 100);
-      const contributedToGoal = Math.min(goalSliceTarget, sourceAvail);
-      currentAssignedNative += contributedToGoal;
-
+      const assignedCap = target * (pct / 100);
+      const contributed = Math.min(assignedCap, sourceAvail);
+      totalAssignedValue += contributed;
       return {
         label: getGoalSourceLabel(al.topGroup, al.subKey),
         pct,
         sourceAvail,
-        goalSliceTarget,
-        contributedToGoal
+        assignedCap,
+        contributed
       };
     });
 
-    const progressPct = Math.min(100, Math.max(0, (currentAssignedNative / target) * 100));
-    const remainingNative = Math.max(0, target - currentAssignedNative);
+    const progressPct = Math.min(100, Math.max(0, (totalAssignedValue / target) * 100));
+    const remaining = Math.max(0, target - totalAssignedValue);
 
     const card = document.createElement('div');
-    card.className = 'glass-card rounded-2xl p-5 sm:p-6 border-violet-500/35 space-y-4';
-
+    card.className = 'glass-card rounded-2xl p-5 sm:p-6 border-violet-500/30 space-y-4';
     card.innerHTML = `
-      <div class="flex items-start justify-between gap-3 border-b border-slate-800/90 pb-3.5">
-        <div class="space-y-1 min-w-0">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/35 text-[11px] font-extrabold uppercase">
-              Meta Activa
-            </span>
-            <span class="text-xs font-bold text-emerald-400">${progressPct.toFixed(1)}% completado</span>
+            <h3 class="text-base sm:text-xl font-extrabold text-white">${escapeHTML(meta.name)}</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+              progressPct >= 100
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'
+                : 'bg-violet-500/20 text-violet-300 border border-violet-500/35'
+            }">${progressPct.toFixed(1)}%</span>
           </div>
-          <h3 class="text-lg sm:text-xl font-extrabold text-white truncate">${escapeHTML(goal.name)}</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Acumulado: <strong class="text-white">${formatMoney(totalAssignedValue)}</strong> de <strong class="text-violet-300">${formatMoney(target)}</strong>
+            • Falta: <strong class="text-amber-300">${formatMoney(remaining)}</strong>
+          </p>
         </div>
 
-        <button type="button" onclick="deleteGoal('${goal.id}')" title="Eliminar meta" class="p-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-800 transition cursor-pointer shrink-0">
+        <button type="button" onclick="deleteGoal('${meta.id}')" title="Eliminar meta" class="p-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-800 transition cursor-pointer shrink-0">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="bg-slate-950/90 rounded-xl p-3.5 border border-slate-800">
-          <span class="text-[11px] text-slate-400 block">Acumulado en Meta</span>
-          <span class="text-lg sm:text-xl font-extrabold text-emerald-400">${formatMoney(currentAssignedNative)}</span>
-        </div>
-        <div class="bg-slate-950/90 rounded-xl p-3.5 border border-slate-800">
-          <span class="text-[11px] text-slate-400 block">Monto Objetivo</span>
-          <span class="text-lg sm:text-xl font-extrabold text-white">${formatMoney(target)}</span>
-        </div>
-        <div class="bg-slate-950/90 rounded-xl p-3.5 border border-slate-800">
-          <span class="text-[11px] text-slate-400 block">Faltante por Cubrir</span>
-          <span class="text-lg sm:text-xl font-extrabold text-amber-300">${formatMoney(remainingNative)}</span>
-        </div>
+      <div class="w-full h-3.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+        <div class="h-full rounded-full bg-gradient-to-r from-violet-500 via-sky-400 to-emerald-400 transition-all duration-500" style="width: ${progressPct.toFixed(2)}%"></div>
       </div>
 
-      <div class="space-y-1.5">
-        <div class="w-full h-3.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
-          <div class="h-full rounded-full bg-gradient-to-r from-violet-500 via-sky-400 to-emerald-400 transition-all duration-300" style="width: ${progressPct.toFixed(1)}%"></div>
-        </div>
-      </div>
-
-      <div class="space-y-2 pt-1">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Desglose de Fuentes Asignadas</span>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          ${breakdownRows.map(br => `
-            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/90 text-xs space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-slate-200 truncate">${escapeHTML(br.label)}</span>
-                <span class="px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 font-extrabold text-[11px] shrink-0">${br.pct}%</span>
-              </div>
-              <div class="flex items-center justify-between text-[11px] text-slate-400">
-                <span>Aporte a meta: <strong class="text-emerald-400">${formatMoney(br.contributedToGoal)}</strong> / ${formatMoney(br.goalSliceTarget)}</span>
-                <span>Disp.: <strong class="text-slate-200">${formatMoney(br.sourceAvail)}</strong></span>
-              </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        ${breakdownItems.map(b => `
+          <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800/90 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-200 truncate">${escapeHTML(b.label)}</p>
+              <span class="text-[11px] text-slate-400">Peso meta: ${b.pct}% (${formatMoney(b.assignedCap)})</span>
             </div>
-          `).join('')}
-        </div>
+            <div class="text-right shrink-0">
+              <span class="font-extrabold text-emerald-400 block">${formatMoney(b.contributed)}</span>
+              <span class="text-[10px] text-slate-500">Fuente: ${formatMoney(b.sourceAvail)}</span>
+            </div>
+          </div>
+        `).join('')}
       </div>
     `;
-
     container.appendChild(card);
   });
 
@@ -4955,11 +5007,11 @@ function closeCloseMonthModal() {
 }
 
 function confirmCloseMonth() {
-  state.saldoAnterior = 0.00;
-  state.ingresosExtras = [];
   state.gastos = state.gastos.filter(g => g.type === 'Fijo');
+  state.ingresosExtras = [];
   state.inversionesMes = 0.00;
   state.historialInversionesMes = [];
+  state.saldoAnterior = 0.00;
 
   saveState();
   renderAll();
@@ -4976,15 +5028,12 @@ function closeBackupModal() {
 }
 
 function exportJsonData() {
-  const dataStr = JSON.stringify(state, null, 2);
-  const blob = new Blob([dataStr], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `finanzas-ahorro-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.appendChild(a);
+  a.download = `finanzas-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
-  document.body.removeChild(a);
   URL.revokeObjectURL(url);
 
   const fb = document.getElementById('backupModalFeedback');
@@ -4993,239 +5042,209 @@ function exportJsonData() {
 }
 
 function importJsonData(event) {
-  const file = event.target.files && event.target.files[0];
+  const file = event.target.files?.[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function(e) {
+  reader.onload = () => {
     try {
-      const parsed = JSON.parse(e.target.result);
-      if (parsed && typeof parsed === 'object') {
-        const mergedAssets = buildUniqueRealCatalog(Array.isArray(parsed.assets) ? parsed.assets : []);
-        const validSavings = Array.isArray(parsed.savingsAccounts) && parsed.savingsAccounts.length > 0
-          ? parsed.savingsAccounts
-          : getDefaultSavingsAccounts();
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      if (!parsed || typeof parsed !== 'object') throw new Error('Archivo inválido');
+      const mergedAssets = buildUniqueRealCatalog(Array.isArray(parsed.assets) ? parsed.assets : []);
+      const validSavings = Array.isArray(parsed.savingsAccounts) && parsed.savingsAccounts.length > 0
+        ? parsed.savingsAccounts
+        : getDefaultSavingsAccounts();
 
-        state = {
-          ...getDefaultState(),
-          ...parsed,
-          lastManualSavingsMonth: parsed.lastManualSavingsMonth || null,
-          ingresosExtras: Array.isArray(parsed.ingresosExtras) ? parsed.ingresosExtras : [],
-          gastos: Array.isArray(parsed.gastos) ? parsed.gastos : [],
-          historialInversionesMes: Array.isArray(parsed.historialInversionesMes) ? parsed.historialInversionesMes : [],
-          savingsAccounts: validSavings,
-          assets: mergedAssets,
-          metas: Array.isArray(parsed.metas) ? parsed.metas : []
-        };
-        saveState();
-        renderAll();
-        const fb = document.getElementById('backupModalFeedback');
-        fb.textContent = 'Datos importados con éxito.';
-        fb.classList.remove('hidden');
-      }
+      state = {
+        ...getDefaultState(),
+        ...parsed,
+        savingsAccounts: validSavings,
+        assets: mergedAssets
+      };
+      saveState();
+      renderAll();
+
+      const fb = document.getElementById('backupModalFeedback');
+      fb.textContent = 'Datos importados y restaurados correctamente.';
+      fb.className = 'text-xs text-center font-semibold text-emerald-400';
+      fb.classList.remove('hidden');
     } catch (_) {
       const fb = document.getElementById('backupModalFeedback');
-      fb.textContent = 'Archivo JSON no válido.';
+      fb.textContent = 'Error al leer el archivo JSON.';
+      fb.className = 'text-xs text-center font-semibold text-rose-400';
       fb.classList.remove('hidden');
     }
   };
   reader.readAsText(file);
-}
-
-function refreshComputedPanelsOnly() {
-  const bal = computeBalances();
-  const activeCode = getActiveCurrencyCode();
-
-  updateRegionCurrencyHeaderLabel();
-  updateManualSavingsButtonLabel();
-
-  const cashCard = document.getElementById('cashHeroCard');
-  const cashTitle = document.getElementById('cashHeroTitle');
-  const cashIconBox = document.getElementById('cashHeroIconBox');
-  const cashDisplay = document.getElementById('topAvailableCash');
-  const cashSub = document.getElementById('cashStatusSubLabel');
-  const topCarryover = document.getElementById('topCarryoverLine');
-  const topFormula = document.getElementById('topFormulaLine');
-
-  if (topCarryover) {
-    topCarryover.innerHTML = `Flujo del mes en <span class="active-currency-code">${activeCode}</span> (excluye saldo previo de ahorro y portafolio acumulado)`;
-  }
-
-  if (topFormula) {
-    topFormula.textContent = `(Salario fijo ${bal.salarioFijo.toFixed(2)} + Extras ${bal.extrasIncome.toFixed(2)}) − Ahorro mes (${bal.ahorroMonthly.toFixed(2)}) − Inversiones mes (${bal.inversionesMes.toFixed(2)}) − Gastos (${bal.totalExpenses.toFixed(2)})`;
-  }
-
-  if (bal.efectivoDisponible < 0) {
-    cashCard.className = 'glass-card rounded-2xl p-4 sm:p-5 border-rose-500/45 bg-rose-950/20';
-    cashTitle.className = 'text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-300';
-    cashIconBox.className = 'w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0';
-    cashDisplay.className = 'text-2xl sm:text-3xl font-extrabold text-rose-400 tracking-tight break-words';
-    cashSub.className = 'text-[11px] text-rose-300 font-semibold';
-    cashSub.innerHTML = `Déficit mensual en <span class="active-currency-code">${activeCode}</span>`;
-  } else {
-    cashCard.className = 'glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/35';
-    cashTitle.className = 'text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-300';
-    cashIconBox.className = 'w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0';
-    cashDisplay.className = 'text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight break-words';
-    cashSub.className = 'text-[11px] text-emerald-400 font-medium';
-    cashSub.innerHTML = `Saldo disponible en <span class="active-currency-code">${activeCode}</span>`;
-  }
-  cashDisplay.textContent = formatMoney(bal.efectivoDisponible);
-
-  document.getElementById('kpiTotalIncome').textContent = formatMoney(bal.totalIncome);
-  document.getElementById('kpiIncomeSub').textContent = `Fijo ${formatMoney(bal.salarioFijo)} + Extras ${formatMoney(bal.extrasIncome)}`;
-
-  document.getElementById('kpiTotalExpenses').textContent = formatMoney(bal.totalExpenses);
-  document.getElementById('kpiExpensesSub').textContent = `${state.gastos.length} gastos registrados`;
-
-  document.getElementById('kpiPortfolioVal').textContent = formatMoney(bal.portfolioTotal);
-  document.getElementById('kpiPortfolioSub').textContent = `${bal.activeHoldingsCount} activos con saldo`;
-
-  document.getElementById('kpiAhorroVal').textContent = formatMoney(bal.ahorroTotal);
-  const pctLabel = Number.isInteger(bal.ahorroMonthlyPct) ? bal.ahorroMonthlyPct : bal.ahorroMonthlyPct.toFixed(1);
-  const aprLabel = bal.weightedApr.toFixed(1);
-  document.getElementById('kpiAhorroSub').textContent = `${pctLabel}% mes • ${aprLabel}% anual`;
-
-  document.getElementById('fixedSalaryDisplay').textContent = formatMoney(bal.salarioFijo);
-  document.getElementById('ingresosTabTotalBadge').textContent = `Total: ${formatMoney(bal.totalIncome)}`;
-
-  document.getElementById('gastosTabTotalBadge').textContent = `Total: ${formatMoney(bal.totalExpenses)}`;
-  document.getElementById('gastosSummaryBreakdown').textContent = `Fijos ${formatMoney(bal.fixedExpenses)} + Variables ${formatMoney(bal.variableExpenses)}`;
-
-  document.getElementById('invTotalValueDisplay').textContent = formatMoney(bal.portfolioTotal);
-  document.getElementById('invMonthFlowDisplay').textContent = formatMoney(bal.inversionesMes);
-
-  const pnl = bal.portfolioTotal - bal.portfolioCost;
-  const pnlPct = bal.portfolioCost > 0 ? (pnl / bal.portfolioCost) * 100 : 0;
-  const pnlEl = document.getElementById('invTotalPnLDisplay');
-  pnlEl.textContent = `${pnl >= 0 ? '+' : ''}${formatMoney(pnl)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)`;
-  pnlEl.className = `text-lg sm:text-xl font-extrabold mt-0.5 ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-
-  document.getElementById('tradeAvailableCash').textContent = formatMoney(bal.efectivoDisponible);
-
-  document.getElementById('ahorroHeaderTitle').textContent = `Ahorro Total: ${formatMoney(bal.ahorroTotal)}`;
-  document.getElementById('ahorroAvgAprBadge').textContent = `${aprLabel}% Anual Prom.`;
-  document.getElementById('ahorroBaseSalaryRef').textContent = formatMoney(bal.salarioFijo);
-  document.getElementById('ahorroMonthlyAmt').textContent = formatMoney(bal.ahorroMonthly);
-  document.getElementById('ahorroPctInline').textContent = `${pctLabel}%`;
-  document.getElementById('ahorroWithdrawAvailLabel').textContent = formatMoney(bal.ahorroTotal);
-
-  const syncTextEl = document.getElementById('marketLastSyncText');
-  if (syncTextEl) {
-    syncTextEl.textContent = state.lastMarketSync
-      ? `Posiciones acumulativas mes a mes • Última sincronización selectiva: ${state.lastMarketSync}`
-      : 'Posiciones acumulativas mes a mes • Actualización en vivo selectiva (portafolio + activos visibles + búsqueda).';
-  }
-
-  renderSavingsProjection();
-  renderPortfolioSimulator();
-  renderGoalsList();
-  document.querySelectorAll('.active-currency-code').forEach(el => {
-    el.textContent = activeCode;
-  });
-}
-
-function renderAll() {
-  refreshComputedPanelsOnly();
-  renderExtraIncomes();
-  renderExpenses();
-  renderSavingsAccountsPanel();
-  renderAssetsListOnly();
-  populateWithdrawAssetSelect();
-  recalculateTradePreview();
-  safeRenderIcons();
+  event.target.value = '';
 }
 
 function updateNetworkStatusBadge() {
-  const isOnline = navigator.onLine !== false;
-  const dot = document.getElementById('networkDot');
-  const txt = document.getElementById('networkStatusText');
+  const online = navigator.onLine !== false;
   const badge = document.getElementById('networkStatusBadge');
+  const dot = document.getElementById('networkDot');
+  const text = document.getElementById('networkStatusText');
   const banner = document.getElementById('offlineBanner');
 
-  if (isOnline) {
-    if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-    if (txt) txt.textContent = 'Online';
-    if (badge) badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/25';
-    if (banner) banner.classList.add('hidden');
-  } else {
-    if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 offline-pulse';
-    if (txt) txt.textContent = 'Offline';
-    if (badge) badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35';
-    if (banner) banner.classList.remove('hidden');
+  if (badge && dot && text) {
+    if (online) {
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/25';
+      dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      text.textContent = 'Online';
+    } else {
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35';
+      dot.className = 'w-2 h-2 rounded-full bg-amber-400 offline-pulse';
+      text.textContent = 'Offline';
+    }
   }
+
+  if (banner) {
+    banner.classList.toggle('hidden', online);
+  }
+  if (typeof safeRenderIcons === 'function') safeRenderIcons();
 }
 
 window.addEventListener('online', () => {
   updateNetworkStatusBadge();
-  refreshMarketPrices(false);
+  if (marketSyncActive) refreshMarketPrices(false);
 });
 
 window.addEventListener('offline', () => {
   updateNetworkStatusBadge();
 });
 
-document.addEventListener('click', (e) => {
-  const sellInp = document.getElementById('sellSearchInput');
-  const sellRes = document.getElementById('sellSearchResults');
-  if (sellRes && sellInp && !sellInp.contains(e.target) && !sellRes.contains(e.target)) {
-    sellRes.classList.add('hidden');
+function refreshComputedPanelsOnly() {
+  updateRegionCurrencyHeaderLabel();
+  updateManualSavingsButtonLabel();
+  updateNetworkStatusBadge();
+  const bal = computeBalances();
+
+  const isNegative = bal.efectivoDisponible < -0.005;
+  const heroCard = document.getElementById('cashHeroCard');
+  const heroIconBox = document.getElementById('cashHeroIconBox');
+  const heroTitle = document.getElementById('cashHeroTitle');
+  const topCashEl = document.getElementById('topAvailableCash');
+  const subLabel = document.getElementById('cashStatusSubLabel');
+
+  if (heroCard && heroIconBox && heroTitle && topCashEl && subLabel) {
+    if (isNegative) {
+      heroCard.className = 'glass-card rounded-2xl p-4 sm:p-5 border-rose-500/45 bg-rose-950/20';
+      heroIconBox.className = 'w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0';
+      heroTitle.className = 'text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-300';
+      topCashEl.className = 'text-2xl sm:text-3xl font-extrabold text-rose-400 tracking-tight break-words';
+      subLabel.className = 'text-[11px] text-rose-300 font-semibold';
+      subLabel.textContent = 'Déficit del mes (gastos + apartados superan ingresos)';
+    } else {
+      heroCard.className = 'glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/35';
+      heroIconBox.className = 'w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0';
+      heroTitle.className = 'text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-300';
+      topCashEl.className = 'text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight break-words';
+      subLabel.className = 'text-[11px] text-emerald-400 font-medium';
+      subLabel.textContent = `Saldo disponible en ${getActiveCurrencyCode()}`;
+    }
   }
 
-  const impInp = document.getElementById('importSearchInput');
-  const impRes = document.getElementById('importSearchResults');
-  if (impRes && impInp && !impInp.contains(e.target) && !impRes.contains(e.target)) {
-    impRes.classList.add('hidden');
-  }
+  document.getElementById('topCarryoverLine').textContent =
+    `Flujo del mes en ${getActiveCurrencyCode()} (excluye saldo previo de ahorro y portafolio acumulado)`;
 
-  const fndInp = document.getElementById('fundsSearchInput');
-  const fndRes = document.getElementById('fundsSearchResults');
-  if (fndRes && fndInp && !fndInp.contains(e.target) && !fndRes.contains(e.target)) {
-    fndRes.classList.add('hidden');
+  document.getElementById('topFormulaLine').textContent =
+    `(Salario fijo ${bal.salarioFijo.toFixed(2)} + Extras ${bal.extrasIncome.toFixed(2)}) − Ahorro mes (${bal.ahorroMonthly.toFixed(2)}) − Inversiones mes (${bal.inversionesMes.toFixed(2)}) − Gastos (${bal.totalExpenses.toFixed(2)})`;
+
+  topCashEl.textContent = formatMoney(bal.efectivoDisponible);
+
+  document.getElementById('kpiTotalIncome').textContent = formatMoney(bal.totalIncome);
+  document.getElementById('kpiIncomeSub').textContent = `Fijo ${formatMoney(bal.salarioFijo)} + Extras ${formatMoney(bal.extrasIncome)}`;
+
+  document.getElementById('kpiTotalExpenses').textContent = formatMoney(bal.totalExpenses);
+  document.getElementById('kpiExpensesSub').textContent = `${state.gastos.length} gastos (${formatMoney(bal.fixedExpenses)} fijos)`;
+
+  document.getElementById('kpiPortfolioVal').textContent = formatMoney(bal.portfolioTotal);
+  document.getElementById('kpiPortfolioSub').textContent = `${bal.activeHoldingsCount} activos con saldo`;
+
+  document.getElementById('kpiAhorroVal').textContent = formatMoney(bal.ahorroTotal);
+  document.getElementById('kpiAhorroSub').textContent = `${bal.ahorroMonthlyPct}% mes • ${bal.weightedApr.toFixed(1)}% anual`;
+
+  document.getElementById('fixedSalaryDisplay').textContent = formatMoney(bal.salarioFijo);
+  document.getElementById('ingresosTabTotalBadge').textContent = `Total: ${formatMoney(bal.totalIncome)}`;
+
+  document.getElementById('gastosSummaryBreakdown').textContent =
+    `Fijos ${formatMoney(bal.fixedExpenses)} + Variables ${formatMoney(bal.variableExpenses)}`;
+  document.getElementById('gastosTabTotalBadge').textContent = `Total: ${formatMoney(bal.totalExpenses)}`;
+
+  document.getElementById('invTotalValueDisplay').textContent = formatMoney(bal.portfolioTotal);
+  document.getElementById('invMonthFlowDisplay').textContent = formatMoney(bal.inversionesMes);
+
+  const totalPnL = bal.portfolioTotal - bal.portfolioCost;
+  const totalPnLPct = bal.portfolioCost > 0 ? (totalPnL / bal.portfolioCost) * 100 : 0;
+  const pnlEl = document.getElementById('invTotalPnLDisplay');
+  pnlEl.textContent = `${totalPnL >= 0 ? '+' : ''}${formatMoney(totalPnL)} (${totalPnLPct >= 0 ? '+' : ''}${totalPnLPct.toFixed(2)}%)`;
+  pnlEl.className = `text-lg sm:text-xl font-extrabold mt-0.5 ${totalPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+  document.getElementById('ahorroHeaderTitle').textContent = `Ahorro Total: ${formatMoney(bal.ahorroTotal)}`;
+  document.getElementById('ahorroAvgAprBadge').textContent = `${bal.weightedApr.toFixed(1)}% Anual Prom.`;
+  document.getElementById('ahorroBaseSalaryRef').textContent = formatMoney(bal.salarioFijo);
+  document.getElementById('ahorroMonthlyAmt').textContent = formatMoney(bal.ahorroMonthly);
+  document.getElementById('ahorroPctInline').textContent = `${bal.ahorroMonthlyPct}%`;
+  document.getElementById('ahorroWithdrawAvailLabel').textContent = formatMoney(bal.ahorroTotal);
+
+  renderPortfolioSimulator();
+  renderSavingsProjection();
+  if (tradeSide === 'withdraw') populateWithdrawAssetSelect();
+  recalculateTradePreview();
+}
+
+function renderAll() {
+  refreshComputedPanelsOnly();
+  renderExtraIncomes();
+  renderExpensesList();
+  renderSavingsAccountsPanel();
+  renderAssetsListOnly();
+  if (goalFormExpanded) {
+    renderGoalDraftRows();
   }
+  renderGoalsList();
+}
+
+// Ocultar splash de apertura suavemente tras cargar el DOM
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const splash = document.getElementById('appOpenSplash');
+    if (!splash) return;
+    splash.classList.add('hide-splash');
+    setTimeout(() => splash.remove(), 400);
+  }, 1650);
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-  try {
-    loadState();
-    initHeaderAndQuote();
-    updateNetworkStatusBadge();
-    populateBrokerSelect('hapi');
-    switchTab('ingresos', false);
-    renderAll();
+// Registro de Service Worker PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
 
-    if (!state.regionConfigured) {
-      setTimeout(() => openRegionCurrencyModal(), 250);
-    }
+(function bootApp() {
+  initHeaderAndQuote();
+  loadState();
+  updateRegionCurrencyHeaderLabel();
+  updateNetworkStatusBadge();
+  populateBrokerSelect('hapi');
+  renderAll();
+  syncDailyTrendingAssets(false);
+  refreshMarketPrices(false);
 
-    refreshLiveFxRates().then(() => {
-      renderAll();
-    }).catch(() => {});
-
-    syncDailyTrendingAssets(false).catch(() => {});
-
-    SelectiveLivePriceEngine.start(
-      () => state.assets,
-      () => {
-        state.lastMarketSync = new Date().toLocaleTimeString('es-ES', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
-        });
-        saveState();
-        renderAssetsListOnly();
-        refreshComputedPanelsOnly();
-      }
-    );
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+  SelectiveLivePriceEngine.start(
+    () => state.assets,
+    () => {
+      state.lastMarketSync = new Date().toLocaleTimeString('es-ES', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
       });
+      saveState();
+      renderAssetsListOnly();
+      refreshComputedPanelsOnly();
     }
-  } catch (err) {
-    showMobileDebugError(`Error al iniciar: ${err.message}`);
-  }
-});
+  );
+})();
 </script>
 </body>
 </html>
