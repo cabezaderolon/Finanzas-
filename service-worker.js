@@ -1,41 +1,55 @@
-const CACHE_NAME = 'finanzas-publica-v3';
-const ASSETS = [
+const CACHE_NAME = 'finanzas-ahorro-v17';
+const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './offline.html',
-  './24049.png',
-  './icono-192.png',
-  './icono-512.png'
+  './icono-192.png'
 ];
 
-self.addEventListener('install', event => {
+self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', event => {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
     )
   );
   self.clients.claim();
 });
 
-self.addEventListener('fetch', event => {
+self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  if (event.request.mode === 'navigate') {
+  const url = new URL(event.request.url);
+
+  // APIs externas de precios/divisas: red primero, sin romper si estás offline
+  if (url.origin !== self.location.origin) {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match('./offline.html'))
+      fetch(event.request).catch(() => new Response('', { status: 503, statusText: 'Offline' }))
     );
     return;
   }
 
+  // Archivos locales de la app: caché primero, con respaldo a red
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((response) => {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      }).catch(() => caches.match('./index.html'));
+    })
   );
 });
