@@ -266,8 +266,25 @@
           </div>
           <div id="portfolio-list" class="portfolio-cards"></div>
         </div>
+                <!-- Proyección de Crecimiento de Inversiones a 5, 10 y 20 años -->
+        <div class="glass-panel">
+          <div class="drawer-header">
+            <h3>📈 Proyección de Inversiones</h3>
+            <span class="hint" style="margin:0;">Interés compuesto</span>
+          </div>
+          <div class="two-cols" style="margin-bottom: 12px;">
+            <div>
+              <label>Aporte Mensual Proyectado (USD)</label>
+              <input type="number" id="proj-inv-monthly" placeholder="Ej. 100.00" step="0.01" />
+            </div>
+            <div>
+              <label>Retorno Anual Estimado (%)</label>
+              <input type="number" id="proj-inv-apy" placeholder="Ej. 10" step="0.1" value="10" />
+            </div>
+          </div>
+          <div id="investment-projections-grid" class="projections-grid"></div>
+        </div>
       </section>
-
       <!-- 4. AHORRO -->
       <section id="panel-ahorro" class="tab-panel">
         <div class="savings-top-actions">
