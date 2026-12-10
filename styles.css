@@ -1,0 +1,635 @@
+:root {
+  --bg-dark: #050a08;
+  --emerald-glow: rgba(16, 185, 129, 0.28);
+  --emerald-accent: #10b981;
+  --emerald-bright: #34d399;
+  --danger: #f87171;
+  --glass-bg: rgba(255, 255, 255, 0.045);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --text-main: #f3f4f6;
+  --text-muted: #9ca3af;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Halo de luz verde esmeralda desvanecido hacia abajo */
+.top-emerald-halo {
+  position: fixed;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 130vw;
+  height: 360px;
+  background: radial-gradient(ellipse at top, rgba(16, 185, 129, 0.35) 0%, rgba(6, 78, 59, 0.15) 45%, rgba(5, 10, 8, 0) 78%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Splash Screen con animación de moneda cayendo al cerdito */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #0a2419 0%, #040806 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.splash-screen.fade-out {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.piggy-stage {
+  position: relative;
+  width: 140px;
+  height: 160px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.coin-drop {
+  position: absolute;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fde047, #eab308);
+  color: #713f12;
+  font-weight: 900;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.8);
+  animation: coinFall 0.85s cubic-bezier(0.55, 0.08, 0.68, 0.53) forwards;
+  z-index: 2;
+}
+
+.piggy-wrapper {
+  width: 115px;
+  height: 115px;
+  z-index: 3;
+  animation: piggyShake 0.7s ease-in-out 0.8s 2;
+}
+
+.piggy-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 20px rgba(16, 185, 129, 0.35));
+}
+
+.fallback-pig {
+  font-size: 80px;
+  text-align: center;
+}
+
+.splash-title {
+  margin-top: 14px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.splash-sub {
+  font-size: 0.9rem;
+  color: var(--emerald-bright);
+}
+
+@keyframes coinFall {
+  0% { transform: translateY(-30px) scale(1); opacity: 1; }
+  75% { transform: translateY(58px) scale(0.95); opacity: 1; }
+  100% { transform: translateY(72px) scale(0.5); opacity: 0; }
+}
+
+@keyframes piggyShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-10deg) scale(1.05); }
+  40% { transform: rotate(10deg) scale(1.05); }
+  60% { transform: rotate(-7deg); }
+  80% { transform: rotate(7deg); }
+}
+
+/* Contenedor principal */
+.app-container {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 18px 16px 80px;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: rgba(255,255,255,0.08);
+}
+
+.brand-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.brand-slogan {
+  font-size: 0.75rem;
+  color: var(--emerald-bright);
+}
+
+.date-badge {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: var(--glass-bg);
+  padding: 6px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+}
+
+/* Barra de control */
+.control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+/* Efecto Liquid Glass */
+.glass-panel, .glass-pill, .glass-tab {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 1px var(--glass-highlight), 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.glass-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.glass-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--emerald-accent);
+}
+
+.country-pill {
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.status-saved {
+  color: var(--emerald-bright);
+  cursor: default;
+}
+
+.dot-green {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald-bright);
+  box-shadow: 0 0 8px var(--emerald-bright);
+}
+
+.json-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-close-month {
+  margin-left: auto;
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+
+/* Frases */
+.quote-card {
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.quote-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.quote-tag {
+  font-size: 0.72rem;
+  color: var(--emerald-bright);
+  font-weight: 600;
+}
+
+.quote-text {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #e5e7eb;
+  line-height: 1.4;
+}
+
+/* Liquidez Principal */
+.liquidity-card {
+  border-radius: 22px;
+  padding: 22px 18px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.liq-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.liq-amount {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 6px;
+}
+
+.liq-formula {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* 5 Pestañas Liquid Glass */
+.tabs-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 520px) {
+  .tabs-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.glass-tab {
+  border-radius: 16px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--text-main);
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-tab:hover {
+  transform: translateY(-2px);
+}
+
+.glass-tab.active {
+  border-color: var(--emerald-accent);
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.05) 100%);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+}
+
+.tab-title {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.tab-val {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.pos { color: var(--emerald-bright); }
+.neg { color: var(--danger); }
+.neutral { color: #93c5fd; }
+
+/* Paneles con transición suave */
+.tab-panel {
+  display: none;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.tab-panel.active {
+  display: block;
+  animation: smoothSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes smoothSlideUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.glass-panel {
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.glass-panel h3 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+/* Inputs y Botones */
+input, select {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--emerald-accent);
+}
+
+label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #022c22;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.2s ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.1);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.btn-icon-small {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  border-radius: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 0.78rem;
+}
+
+.full-width { width: 100%; }
+.full-width-lg { width: 100%; padding: 14px; font-size: 1rem; margin-bottom: 14px; }
+
+/* Selectores tipo píldora */
+.type-selector {
+  display: flex;
+  gap: 8px;
+}
+
+.radio-pill {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--glass-border);
+  padding: 8px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.radio-pill input {
+  width: auto;
+}
+
+/* Listas y tarjetas */
+.item-list {
+  list-style: none;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.85rem;
+}
+
+.badge-type {
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  margin-left: 6px;
+}
+
+/* Inversiones */
+.inv-top-actions, .savings-top-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.hidden { display: none !important; }
+
+.search-inline {
+  display: flex;
+  gap: 8px;
+}
+
+.search-results-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.search-result-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.83rem;
+}
+
+.search-result-item:hover {
+  background: rgba(16, 185, 129, 0.2);
+}
+
+.selected-asset-banner {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid var(--emerald-accent);
+  padding: 8px 12px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.portfolio-cards, .cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.asset-card, .saving-card, .goal-card {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  transition: width 0.4s ease;
+}
+
+/* Modales */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
