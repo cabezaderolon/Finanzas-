@@ -68,6 +68,7 @@ let selectedAsset = null;
 document.addEventListener("DOMContentLoaded", () => {
   loadState();
   initSplashScreen();
+  initNetworkMonitor();
   initDate();
   populateCountries();
   generateMotivationalQuote();
@@ -82,7 +83,44 @@ function initSplashScreen() {
     if (splash) splash.classList.add("fade-out");
   }, 1800);
 }
-  initNetworkMonitor();
+function initNetworkMonitor() {
+  const offlineScreen = document.getElementById("offline-screen");
+  const btnRetry = document.getElementById("btn-retry-online");
+  const btnContinue = document.getElementById("btn-continue-offline");
+  if (!offlineScreen) return;
+
+  const updateStatus = () => {
+    if (!navigator.onLine) {
+      offlineScreen.classList.remove("hidden");
+    } else {
+      offlineScreen.classList.add("hidden");
+    }
+  };
+
+  window.addEventListener("offline", updateStatus);
+  window.addEventListener("online", () => {
+    offlineScreen.classList.add("hidden");
+  });
+
+  if (btnRetry) {
+    btnRetry.addEventListener("click", () => {
+      if (navigator.onLine) {
+        offlineScreen.classList.add("hidden");
+        refreshPortfolioLivePrices();
+      } else {
+        alert("Aún sin conexión. Verifica tus datos móviles o Wi-Fi.");
+      }
+    });
+  }
+
+  if (btnContinue) {
+    btnContinue.addEventListener("click", () => {
+      offlineScreen.classList.add("hidden");
+    });
+  }
+
+  updateStatus();
+}
 
 function initDate() {
   const now = new Date();
