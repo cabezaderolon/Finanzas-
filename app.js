@@ -33,11 +33,11 @@ const ASSET_CATALOG = [
   { id: "ripple", symbol: "XRP", name: "XRP", type: "cripto", source: "coingecko", fallbackPrice: 0.80 },
   { id: "solana", symbol: "SOL", name: "Solana", type: "cripto", source: "coingecko", fallbackPrice: 225 },
   { id: "tether-gold", symbol: "XAUT", name: "Oro (Gold)", type: "etf", source: "coingecko", fallbackPrice: 2650 },
-  { id: "SPY", symbol: "SPY", name: "SPDR S&P 500 ETF", type: "etf", source: "yahoo", fallbackPrice: 724.07 },
+  { id: "SPY", symbol: "SPY", name: "State Street SPDR S&P 500 ETF Trust", type: "etf", source: "yahoo", fallbackPrice: 724.07 },
   { id: "VOO", symbol: "VOO", name: "Vanguard S&P 500 ETF", type: "etf", source: "yahoo", fallbackPrice: 554 },
   { id: "QQQ", symbol: "QQQ", name: "Invesco QQQ Trust", type: "etf", source: "yahoo", fallbackPrice: 522 },
   { id: "CVX", symbol: "CVX", name: "Chevron Corporation", type: "acciones", source: "yahoo", fallbackPrice: 158 },
-  { id: "VZ", symbol: "VZ", name: "Verizon Communications", type: "acciones", source: "yahoo", fallbackPrice: 48.35 },
+  { id: "VZ", symbol: "VZ", name: "Verizon Communications Inc.", type: "acciones", source: "yahoo", fallbackPrice: 48.38 },
   { id: "AAPL", symbol: "AAPL", name: "Apple Inc.", type: "acciones", source: "yahoo", fallbackPrice: 243 },
   { id: "MSFT", symbol: "MSFT", name: "Microsoft Corp.", type: "acciones", source: "yahoo", fallbackPrice: 442 },
   { id: "NVDA", symbol: "NVDA", name: "NVIDIA Corp.", type: "acciones", source: "yahoo", fallbackPrice: 142 },
@@ -47,19 +47,19 @@ const ASSET_CATALOG = [
 // Estado por defecto (todo almacenado internamente en USD para precisión)
 let state = {
   countryCode: "sv",
-  currencyMode: "USD", // "USD" | "LOCAL"
-  carryoverBalance: 0, // Saldo arrastrado al cerrar mes
+  currencyMode: "USD",
+  carryoverBalance: 0,
   fixedIncome: 0,
-  extraIncomes: [], // { id, name, amount }
-  expenses: [], // { id, name, amount, type: 'fijo'|'variable', linkedTxId? }
-  portfolio: [], // { id, symbol, name, type, source, units, livePrice, transactions: [{ id, date, type, amountUsd, price, units, feeUsd, broker, method }] }
+  extraIncomes: [],
+  expenses: [],
+  portfolio: [],
   monthlyInvestedUsd: 0,
-  savings: [], // { id, name, pct, monthlyAmount, apy, totalSaved }
+  savings: [],
   monthlySavedUsd: 0,
-  goals: [] // { id, name, targetUsd, sourceType, subSourceId }
+  goals: []
 };
 
-let currentInvMode = "add"; // "import" | "add"
+let currentInvMode = "add";
 let selectedAsset = null;
 
 // ==========================================
@@ -80,7 +80,7 @@ function initSplashScreen() {
   setTimeout(() => {
     const splash = document.getElementById("splash-screen");
     if (splash) splash.classList.add("fade-out");
-  }, 2200);
+  }, 1800);
 }
 
 function initDate() {
@@ -114,7 +114,6 @@ function saveState() {
 // ==========================================
 async function generateMotivationalQuote() {
   const el = document.getElementById("motivational-quote");
-  // Generador combinatorio + consulta ligera para mantener el código limpio y variado
   const openings = [
     "Cada dólar que administras con disciplina",
     "Dios ordena los pasos y multiplica los días",
@@ -178,18 +177,13 @@ function populateCountries() {
 function calculateMetrics() {
   const extraIncTotal = state.extraIncomes.reduce((acc, i) => acc + i.amount, 0);
   const totalIncome = state.fixedIncome + extraIncTotal + state.carryoverBalance;
-
   const totalExpenses = state.expenses.reduce((acc, e) => acc + e.amount, 0);
 
-  // Valor actual del portafolio según unidades * precio en vivo
   const portfolioTotalValue = state.portfolio.reduce((acc, asset) => {
     return acc + asset.units * (asset.livePrice || 0);
   }, 0);
 
-  // Total ahorrado acumulado
   const savingsTotalAccumulated = state.savings.reduce((acc, s) => acc + s.totalSaved, 0);
-
-  // Liquidez = Ingresos + extras + saldo arrastrado - gastos - inversiones del mes - ahorro del mes
   const liquidity = totalIncome - totalExpenses - state.monthlyInvestedUsd - state.monthlySavedUsd;
 
   return {
@@ -214,13 +208,13 @@ function calculateBrokerFee(broker, method, amountUsd) {
     if (method === "airtm") return +(amountUsd * 0.015).toFixed(2);
     if (method === "swift") return 25.00;
     if (method === "bac") return 5.00;
-    return 0.99; // Transferencia local
+    return 0.99;
   }
   if (broker === "tokhn") {
     return method === "card" ? +(amountUsd * 0.035).toFixed(2) : 1.50;
   }
   if (broker === "gbm") {
-    return +(amountUsd * 0.0025).toFixed(2); // 0.25%
+    return +(amountUsd * 0.0025).toFixed(2);
   }
   if (broker === "coinbase") {
     return method === "card" ? +(amountUsd * 0.0399).toFixed(2) : +(amountUsd * 0.0149).toFixed(2);
@@ -250,7 +244,6 @@ async function fetchLivePrice(asset) {
         }
       }
     } else if (asset.source === "yahoo") {
-      // Proxy CORS público ligero para Yahoo Finance chart v8
       const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(asset.symbol)}?interval=1d&range=1d`;
       const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`);
       if (res.ok) {
@@ -266,7 +259,6 @@ async function fetchLivePrice(asset) {
   return asset.fallbackPrice || 1;
 }
 
-// Actualiza SOLO los activos que el usuario tiene en su portafolio (saldo > 0)
 async function refreshPortfolioLivePrices() {
   const activeAssets = state.portfolio.filter((a) => a.units > 0);
   for (const asset of activeAssets) {
@@ -284,17 +276,14 @@ function renderAll() {
   const m = calculateMetrics();
   const country = getActiveCountry();
 
-  // Header & Control Bar
   document.getElementById("country-code").textContent = country.code;
   document.getElementById("currency-code").textContent =
     state.currencyMode === "LOCAL" ? country.currency : "USD";
 
-  // Liquidez
   const liqEl = document.getElementById("val-liquidez");
   liqEl.textContent = formatMoney(m.liquidity);
   liqEl.className = `liq-amount ${m.liquidity >= 0 ? "pos" : "neg"}`;
 
-  // Resúmenes en las 5 pestañas
   document.getElementById("summary-ingresos").textContent = formatMoney(m.totalIncome, true);
   document.getElementById("summary-gastos").textContent = formatMoney(-m.totalExpenses, true);
   document.getElementById("summary-inversiones").textContent = formatMoney(m.portfolioTotalValue);
@@ -471,7 +460,6 @@ function renderGoals() {
 // EVENTOS E INTERACCIONES
 // ==========================================
 function bindEvents() {
-  // Navegación de pestañas suave
   document.querySelectorAll(".glass-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".glass-tab").forEach((b) => b.classList.remove("active"));
@@ -485,10 +473,8 @@ function bindEvents() {
     });
   });
 
-  // Nueva frase
   document.getElementById("btn-new-quote").addEventListener("click", generateMotivationalQuote);
 
-  // Modal País / Moneda
   document.getElementById("btn-country-modal").addEventListener("click", () => {
     updateLocalCurrencyRadioLabel();
     document.getElementById("modal-country").classList.remove("hidden");
@@ -505,7 +491,6 @@ function bindEvents() {
     document.getElementById("modal-country").classList.add("hidden");
   });
 
-  // Exportar / Importar JSON
   document.getElementById("btn-export-json").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -534,7 +519,6 @@ function bindEvents() {
     reader.readAsText(file);
   });
 
-  // Cerrar Mes
   document.getElementById("btn-close-month").addEventListener("click", () => {
     if (!confirm("¿Cerrar el mes actual? Se conservarán tus ingresos fijos, gastos fijos, portafolio y ahorros acumulados. Tu liquidez actual pasará al nuevo mes.")) return;
     const metrics = calculateMetrics();
@@ -547,7 +531,6 @@ function bindEvents() {
     renderAll();
   });
 
-  // Ingresos
   document.getElementById("btn-save-fixed-income").addEventListener("click", () => {
     const val = parseFloat(document.getElementById("input-fixed-income").value) || 0;
     state.fixedIncome = val;
@@ -566,7 +549,6 @@ function bindEvents() {
     renderAll();
   });
 
-  // Gastos
   document.getElementById("btn-add-expense").addEventListener("click", () => {
     const name = document.getElementById("input-exp-name").value.trim();
     const amount = parseFloat(document.getElementById("input-exp-amount").value);
@@ -579,7 +561,6 @@ function bindEvents() {
     renderAll();
   });
 
-  // Inversiones: Modos
   document.getElementById("btn-open-import-portfolio").addEventListener("click", () => openInvDrawer("import"));
   document.getElementById("btn-open-add-funds").addEventListener("click", () => openInvDrawer("add"));
   document.getElementById("btn-open-search-assets").addEventListener("click", () => openInvDrawer("add"));
@@ -588,11 +569,8 @@ function bindEvents() {
   });
 
   document.getElementById("btn-refresh-portfolio-prices").addEventListener("click", refreshPortfolioLivePrices);
-
-  // Búsqueda bajo demanda de activos (evita saturar APIs con error 429)
   document.getElementById("btn-fetch-asset").addEventListener("click", searchAssetsOnDemand);
 
-  // Cálculo automático de comisiones y sincronización $ <-> %
   const invAmt = document.getElementById("inv-amount-usd");
   const invBroker = document.getElementById("inv-broker");
   const invMethod = document.getElementById("inv-payment-method");
@@ -624,7 +602,6 @@ function bindEvents() {
 
   document.getElementById("btn-confirm-investment").addEventListener("click", confirmInvestmentOperation);
 
-  // Ahorro: Sincronización % salario <-> monto
   document.getElementById("btn-toggle-add-saving").addEventListener("click", () => {
     document.getElementById("add-saving-drawer").classList.toggle("hidden");
   });
@@ -678,7 +655,6 @@ function bindEvents() {
     renderAll();
   });
 
-  // Metas
   document.getElementById("btn-toggle-add-goal").addEventListener("click", () => {
     document.getElementById("add-goal-drawer").classList.toggle("hidden");
   });
@@ -706,7 +682,6 @@ function bindEvents() {
     renderAll();
   });
 
-  // Cerrar modal historial
   document.getElementById("btn-close-history").addEventListener("click", () => {
     document.getElementById("modal-asset-history").classList.add("hidden");
   });
@@ -756,12 +731,10 @@ async function searchAssetsOnDemand() {
 
   box.innerHTML = `<div class="hint">Buscando en vivo...</div>`;
 
-  // Coincidencias en catálogo base + activos ya en portafolio
   let matches = ASSET_CATALOG.filter(
     (a) => a.symbol.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)
   );
 
-  // Si no está en catálogo, intentar búsqueda dinámica en CoinGecko o tratarlo como ticker Yahoo
   if (matches.length === 0) {
     matches.push({
       id: q.toUpperCase(),
@@ -837,7 +810,6 @@ function confirmInvestmentOperation() {
     method
   });
 
-  // Si es Agregar Fondos (no importación histórica), afecta liquidez del mes y registra comisión en gastos
   if (currentInvMode === "add") {
     state.monthlyInvestedUsd += amountUsd;
     if (feeUsd > 0) {
@@ -890,7 +862,6 @@ window.openAssetHistory = function (assetId) {
   document.getElementById("modal-asset-history").classList.remove("hidden");
 };
 
-// Eliminar movimiento borrando todo su rastro, comisiones y resumen
 window.deleteAssetTransaction = function (assetId, txId) {
   const asset = state.portfolio.find((a) => a.id === assetId);
   if (!asset) return;
@@ -899,16 +870,12 @@ window.deleteAssetTransaction = function (assetId, txId) {
   if (txIndex === -1) return;
   const tx = asset.transactions[txIndex];
 
-  // Revertir unidades e inversión del mes
   asset.units = Math.max(0, asset.units - tx.units);
   if (tx.broker !== "Importado") {
     state.monthlyInvestedUsd = Math.max(0, state.monthlyInvestedUsd - tx.amountUsd);
   }
 
-  // Eliminar gasto vinculado por comisión
   state.expenses = state.expenses.filter((e) => e.linkedTxId !== txId);
-
-  // Eliminar transacción
   asset.transactions.splice(txIndex, 1);
 
   saveState();
@@ -922,9 +889,13 @@ window.openEditPosition = function (assetId) {
   const newUnits = prompt(`Editar cantidad exacta de títulos de ${asset.symbol}:`, asset.units);
   if (newUnits !== null && !isNaN(parseFloat(newUnits))) {
     asset.units = Math.max(0, parseFloat(newUnits));
-    saveState();
-    renderAll();
   }
+  const newPrice = prompt(`Editar precio actual (USD) de ${asset.symbol} (dejar igual para mantener):`, asset.livePrice);
+  if (newPrice !== null && !isNaN(parseFloat(newPrice)) && parseFloat(newPrice) > 0) {
+    asset.livePrice = parseFloat(newPrice);
+  }
+  saveState();
+  renderAll();
 };
 
 // Ahorros: Extra, Retirar y Editar
@@ -946,7 +917,7 @@ window.withdrawFromSaving = function (id) {
   const amount = parseFloat(prompt(`Monto a retirar de "${sav.name}" (Disponible: ${formatMoney(sav.totalSaved)}):`));
   if (amount > 0 && amount <= sav.totalSaved) {
     sav.totalSaved -= amount;
-    state.carryoverBalance += amount; // Regresa a liquidez disponible
+    state.carryoverBalance += amount;
     saveState();
     renderAll();
   }
@@ -964,7 +935,6 @@ window.editSavingConfig = function (id) {
   }
 };
 
-// Metas: Sub-menús dinámicos según fuente
 function updateGoalSubsources() {
   const type = document.getElementById("goal-source-type").value;
   const container = document.getElementById("goal-subsource-container");
@@ -995,11 +965,8 @@ window.deleteGoal = function (id) {
   renderAll();
 };
 
-// ==========================================
-// PWA SERVICE WORKER
-// ==========================================
 function registerServiceWorker() {
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch((err) => console.log("SW error:", err));
+    navigator.serviceWorker.register("./sw.js").catch((err) => console.log("SW error:", err));
   }
 }
