@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#06140e" />
   <title>Finanzas STS - Sigue tus sueños</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="apple-touch-icon" href="icon.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <!-- Splash Screen animado al abrir la app instalada -->
@@ -16,7 +16,7 @@
     <div class="piggy-stage">
       <div class="coin-drop">$</div>
       <div class="piggy-wrapper">
-        <img src="icon.png" alt="Finanzas STS" class="piggy-img" onerror="this.style.display='none'; document.getElementById('fallback-pig').style.display='block';" />
+        <img src="./icon-512.png" alt="Finanzas STS" class="piggy-img" onerror="this.style.display='none'; document.getElementById('fallback-pig').style.display='block';" />
         <div id="fallback-pig" class="fallback-pig" style="display:none;">🐷</div>
       </div>
     </div>
@@ -31,7 +31,7 @@
     <!-- Encabezado -->
     <header class="app-header">
       <div class="brand-box">
-        <img src="icon.png" alt="Logo" class="header-logo" onerror="this.style.display='none'" />
+        <img src="./icon-192.png" alt="Logo" class="header-logo" onerror="this.style.display='none'" />
         <div>
           <h1 class="brand-title">Finanzas STS</h1>
           <p class="brand-slogan">Finanzas sigue tus sueños</p>
@@ -171,7 +171,7 @@
           <div class="form-stack">
             <label>Activo (Busca o selecciona uno existente)</label>
             <div class="search-inline">
-              <input type="text" id="inv-asset-query" placeholder="Ej. bitcoin, SPY, CVX, AAPL, gold..." />
+              <input type="text" id="inv-asset-query" placeholder="Ej. SPY, VZ, bitcoin, CVX, AAPL..." />
               <button id="btn-fetch-asset" class="btn-secondary">Buscar Precio</button>
             </div>
             <div id="inv-search-results" class="search-results-box"></div>
@@ -348,6 +348,6 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
