@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#06140e" />
+  <title>Finanzas STS - Sigue tus sueños</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Splash Screen animado al abrir la app instalada -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="piggy-stage">
+      <div class="coin-drop">$</div>
+      <div class="piggy-wrapper">
+        <img src="icon.png" alt="Finanzas STS" class="piggy-img" onerror="this.style.display='none'; document.getElementById('fallback-pig').style.display='block';" />
+        <div id="fallback-pig" class="fallback-pig" style="display:none;">🐷</div>
+      </div>
+    </div>
+    <h2 class="splash-title">Finanzas STS</h2>
+    <p class="splash-sub">Sigue tus sueños</p>
+  </div>
+
+  <!-- Halo superior verde esmeralda desvanecido -->
+  <div class="top-emerald-halo"></div>
+
+  <div class="app-container">
+    <!-- Encabezado -->
+    <header class="app-header">
+      <div class="brand-box">
+        <img src="icon.png" alt="Logo" class="header-logo" onerror="this.style.display='none'" />
+        <div>
+          <h1 class="brand-title">Finanzas STS</h1>
+          <p class="brand-slogan">Finanzas sigue tus sueños</p>
+        </div>
+      </div>
+      <div id="current-date" class="date-badge"></div>
+    </header>
+
+    <!-- Barra de Estado y Acciones Rápidas -->
+    <section class="control-bar">
+      <button id="btn-country-modal" class="glass-pill country-pill" title="Cambiar país y moneda">
+        <span id="country-code">sv</span>
+        <span class="divider">|</span>
+        <span id="currency-code">USD</span>
+      </button>
+
+      <div id="save-status" class="glass-pill status-saved">
+        <span class="dot-green"></span> Guardado
+      </div>
+
+      <div class="json-actions">
+        <button id="btn-export-json" class="glass-pill btn-action" title="Exportar respaldo JSON">⬇ JSON</button>
+        <label for="input-import-json" class="glass-pill btn-action" title="Importar respaldo JSON">⬆ JSON</label>
+        <input type="file" id="input-import-json" accept=".json" hidden />
+      </div>
+
+      <button id="btn-close-month" class="glass-pill btn-close-month">Cerrar Mes</button>
+    </section>
+
+    <!-- Sección de Frases Motivacionales (Generador Inteligente) -->
+    <section class="quote-card glass-panel">
+      <div class="quote-header">
+        <span class="quote-tag">✨ Impulso Diario</span>
+        <button id="btn-new-quote" class="btn-icon-small" title="Nueva frase">↻</button>
+      </div>
+      <p id="motivational-quote" class="quote-text"></p>
+    </section>
+
+    <!-- Tarjeta Principal: LIQUIDEZ (Pestaña 1 de 6) -->
+    <section id="tab-liquidez" class="liquidity-card glass-panel active-section">
+      <div class="liq-label">Liquidez Disponible</div>
+      <div id="val-liquidez" class="liq-amount">$0.00</div>
+      <div class="liq-formula">Ingresos totales − Gastos − Inversiones del mes − Ahorro del mes</div>
+    </section>
+
+    <!-- 5 Pestañas de Navegación Liquid Glass -->
+    <nav class="tabs-grid">
+      <button class="glass-tab active" data-target="panel-ingresos">
+        <span class="tab-title">Ingresos</span>
+        <span id="summary-ingresos" class="tab-val pos">+$0.00</span>
+      </button>
+      <button class="glass-tab" data-target="panel-gastos">
+        <span class="tab-title">Gastos</span>
+        <span id="summary-gastos" class="tab-val neg">-$0.00</span>
+      </button>
+      <button class="glass-tab" data-target="panel-inversiones">
+        <span class="tab-title">Inversiones</span>
+        <span id="summary-inversiones" class="tab-val pos">$0.00</span>
+      </button>
+      <button class="glass-tab" data-target="panel-ahorro">
+        <span class="tab-title">Ahorro</span>
+        <span id="summary-ahorro" class="tab-val pos">$0.00</span>
+      </button>
+      <button class="glass-tab" data-target="panel-metas">
+        <span class="tab-title">Metas</span>
+        <span id="summary-metas" class="tab-val neutral">0 metas</span>
+      </button>
+    </nav>
+
+    <!-- CONTENIDO DE PESTAÑAS -->
+    <main class="panels-container">
+
+      <!-- 1. INGRESOS -->
+      <section id="panel-ingresos" class="tab-panel active">
+        <div class="glass-panel">
+          <h3>Ingreso Fijo Mensual</h3>
+          <p class="hint">Se mantiene fijo cada mes al cerrar ciclo, salvo que lo edites.</p>
+          <div class="input-row">
+            <input type="number" id="input-fixed-income" placeholder="Salario fijo (USD)" step="0.01" />
+            <button id="btn-save-fixed-income" class="btn-primary">Guardar Fijo</button>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <h3>Agregar Ingreso Extra</h3>
+          <div class="input-row">
+            <input type="text" id="input-extra-inc-name" placeholder="Concepto (ej. Entregas extra)" />
+            <input type="number" id="input-extra-inc-amount" placeholder="Monto" step="0.01" />
+            <button id="btn-add-extra-income" class="btn-primary">+</button>
+          </div>
+          <ul id="list-extra-incomes" class="item-list"></ul>
+        </div>
+      </section>
+
+      <!-- 2. GASTOS -->
+      <section id="panel-gastos" class="tab-panel">
+        <div class="glass-panel">
+          <h3>Registrar Gasto</h3>
+          <div class="form-grid">
+            <input type="text" id="input-exp-name" placeholder="Nombre del gasto" />
+            <input type="number" id="input-exp-amount" placeholder="Cantidad" step="0.01" />
+            <div class="type-selector">
+              <label class="radio-pill">
+                <input type="radio" name="exp-type" value="fijo" checked />
+                <span>Fijo</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="exp-type" value="variable" />
+                <span>Variable</span>
+              </label>
+            </div>
+            <button id="btn-add-expense" class="btn-primary full-width">Agregar Gasto</button>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <h3>Historial de Gastos del Mes</h3>
+          <ul id="list-expenses" class="item-list"></ul>
+        </div>
+      </section>
+
+      <!-- 3. INVERSIONES -->
+      <section id="panel-inversiones" class="tab-panel">
+        <div class="inv-top-actions">
+          <button id="btn-open-import-portfolio" class="glass-pill btn-inv-mode">📥 Importar Portafolio</button>
+          <button id="btn-open-add-funds" class="glass-pill btn-inv-mode">➕ Agregar Fondos</button>
+          <button id="btn-open-search-assets" class="glass-pill btn-inv-mode">🔍 Buscar Activos</button>
+        </div>
+
+        <!-- Panel Desplegable: Importar Portafolio / Agregar Fondos -->
+        <div id="inv-operation-drawer" class="glass-panel drawer-box hidden">
+          <div class="drawer-header">
+            <h3 id="inv-drawer-title">Agregar Fondos</h3>
+            <button id="btn-close-inv-drawer" class="btn-icon-small">✕</button>
+          </div>
+
+          <div class="form-stack">
+            <label>Activo (Busca o selecciona uno existente)</label>
+            <div class="search-inline">
+              <input type="text" id="inv-asset-query" placeholder="Ej. bitcoin, SPY, CVX, AAPL, gold..." />
+              <button id="btn-fetch-asset" class="btn-secondary">Buscar Precio</button>
+            </div>
+            <div id="inv-search-results" class="search-results-box"></div>
+
+            <div class="selected-asset-banner hidden" id="selected-asset-banner">
+              <span id="sel-asset-label">Activo: -</span>
+              <span id="sel-asset-live-price">Precio en vivo: $0.00</span>
+            </div>
+
+            <div class="two-cols">
+              <div>
+                <label>Capital Invertido (USD)</label>
+                <input type="number" id="inv-amount-usd" placeholder="0.00" step="0.01" />
+              </div>
+              <div>
+                <label>Precio de Compra (Vacío = en vivo)</label>
+                <input type="number" id="inv-buy-price" placeholder="Automático en vivo" step="any" />
+              </div>
+            </div>
+
+            <!-- Solo visible en modo Agregar Fondos -->
+            <div id="broker-fee-section">
+              <div class="two-cols">
+                <div>
+                  <label>Broker / Plataforma</label>
+                  <select id="inv-broker">
+                    <option value="hapi">Hapi (EE.UU. / Latam)</option>
+                    <option value="tokhn">TOKHN (El Salvador)</option>
+                    <option value="gbm">GBM+ (México)</option>
+                    <option value="coinbase">Coinbase</option>
+                    <option value="binance">Binance</option>
+                    <option value="interactive">Interactive Brokers</option>
+                    <option value="custom">Otro / Personalizado</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Método de Pago</label>
+                  <select id="inv-payment-method">
+                    <option value="card">Tarjeta Débito/Crédito</option>
+                    <option value="transfer">Transferencia Local / ACH</option>
+                    <option value="swift">Transferencia SWIFT</option>
+                    <option value="bac">BAC Credomatic</option>
+                    <option value="airtm">AirTM / Crypto</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="two-cols">
+                <div>
+                  <label>Comisión ($ USD)</label>
+                  <input type="number" id="inv-fee-usd" placeholder="0.00" step="0.01" />
+                </div>
+                <div>
+                  <label>Comisión (%)</label>
+                  <input type="number" id="inv-fee-pct" placeholder="0.00" step="0.01" />
+                </div>
+              </div>
+              <p class="hint">La comisión calculada se sumará automáticamente a tus Gastos y se restará de tu Liquidez.</p>
+            </div>
+
+            <button id="btn-confirm-investment" class="btn-primary full-width">Confirmar Operación</button>
+          </div>
+        </div>
+
+        <!-- Lista de Activos en Portafolio (Solo consulta API de los activos visibles aquí) -->
+        <div class="glass-panel">
+          <div class="drawer-header">
+            <h3>Mi Portafolio Vivo</h3>
+            <button id="btn-refresh-portfolio-prices" class="btn-icon-small" title="Actualizar precios en vivo">↻ En vivo</button>
+          </div>
+          <div id="portfolio-list" class="portfolio-cards"></div>
+        </div>
+      </section>
+
+      <!-- 4. AHORRO -->
+      <section id="panel-ahorro" class="tab-panel">
+        <div class="savings-top-actions">
+          <button id="btn-toggle-add-saving" class="btn-primary">+ Agregar Ahorro</button>
+          <button id="btn-apply-monthly-savings" class="btn-secondary">⚡ Agregar Ahorro del Mes</button>
+        </div>
+
+        <div id="add-saving-drawer" class="glass-panel drawer-box hidden">
+          <h3>Nuevo Fondo de Ahorro</h3>
+          <div class="form-stack">
+            <input type="text" id="sav-name" placeholder="Nombre (ej. Fondo de Emergencia, Auto)" />
+            <div class="two-cols">
+              <div>
+                <label>% del Salario Fijo</label>
+                <input type="number" id="sav-pct" placeholder="Ej. 10" step="0.1" />
+              </div>
+              <div>
+                <label>Monto Mensual (USD)</label>
+                <input type="number" id="sav-amount" placeholder="Ej. 60.00" step="0.01" />
+              </div>
+            </div>
+            <div>
+              <label>Retorno Anual Estimado (%)</label>
+              <input type="number" id="sav-apy" placeholder="Ej. 4.5" step="0.1" />
+            </div>
+            <button id="btn-save-new-saving" class="btn-primary">Crear Cuenta de Ahorro</button>
+          </div>
+        </div>
+
+        <div id="savings-list" class="cards-stack"></div>
+      </section>
+
+      <!-- 5. METAS -->
+      <section id="panel-metas" class="tab-panel">
+        <button id="btn-toggle-add-goal" class="btn-primary full-width-lg">+ Agregar Meta</button>
+
+        <div id="add-goal-drawer" class="glass-panel drawer-box hidden">
+          <h3>Nueva Meta Financiera</h3>
+          <div class="form-stack">
+            <input type="text" id="goal-name" placeholder="Nombre de la meta (ej. Terreno, Vehículo, Casa)" />
+            <input type="number" id="goal-target" placeholder="Monto objetivo (USD)" step="0.01" />
+            <label>Fuente que alimenta esta meta</label>
+            <select id="goal-source-type">
+              <option value="efectivo">Efectivo (Liquidez)</option>
+              <option value="ahorro">Cuenta de Ahorro</option>
+              <option value="acciones">Acciones (Saldo &gt; 0)</option>
+              <option value="etf">ETF (Saldo &gt; 0)</option>
+              <option value="cripto">Cripto (Saldo &gt; 0)</option>
+            </select>
+
+            <div id="goal-subsource-container" class="hidden">
+              <label id="goal-subsource-label">Selecciona el origen específico</label>
+              <select id="goal-subsource-id"></select>
+            </div>
+
+            <button id="btn-save-goal" class="btn-primary">Guardar Meta</button>
+          </div>
+        </div>
+
+        <div id="goals-list" class="cards-stack"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: Cambio de País y Moneda (América) -->
+  <div id="modal-country" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <div class="drawer-header">
+        <h3>País y Moneda (América)</h3>
+        <button id="btn-close-country" class="btn-icon-small">✕</button>
+      </div>
+      <div class="form-stack">
+        <label>Selecciona País</label>
+        <select id="select-country"></select>
+        <label>Visualizar montos en:</label>
+        <div class="type-selector">
+          <label class="radio-pill">
+            <input type="radio" name="currency-mode" value="USD" checked />
+            <span>USD ($)</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="currency-mode" value="LOCAL" />
+            <span id="label-local-currency">Moneda Local</span>
+          </label>
+        </div>
+        <button id="btn-apply-country" class="btn-primary">Aplicar Conversión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Historial de Activo / Editar Posición -->
+  <div id="modal-asset-history" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <div class="drawer-header">
+        <h3 id="modal-asset-title">Historial del Activo</h3>
+        <button id="btn-close-history" class="btn-icon-small">✕</button>
+      </div>
+      <div id="modal-asset-content"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
