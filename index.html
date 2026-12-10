@@ -338,10 +338,19 @@
             <select id="goal-source-type">
               <option value="efectivo">Efectivo (Liquidez)</option>
               <option value="ahorro">Cuenta de Ahorro</option>
-              <option value="acciones">Acciones (Saldo &gt; 0)</option>
-              <option value="etf">ETF (Saldo &gt; 0)</option>
-              <option value="cripto">Cripto (Saldo &gt; 0)</option>
+              <option value="acciones">Acciones</option>
+              <option value="etf">ETF</option>
+              <option value="cripto">Cripto</option>
             </select>
+
+            <div id="goal-subsource-container" class="hidden">
+              <label id="goal-subsource-label">Selecciona el origen específico</label>
+              <select id="goal-subsource-id"></select>
+            </div>
+
+            <button type="button" id="btn-add-goal-source" class="btn-secondary">+ Añadir Fuente a la Meta</button>
+            <ul id="goal-selected-sources-list" class="item-list"></ul>
+
 
             <div id="goal-subsource-container" class="hidden">
               <label id="goal-subsource-label">Selecciona el origen específico</label>
