@@ -57,8 +57,8 @@ let state = {
   savings: [],
   monthlySavedUsd: 0,
   goals: [],
-    projInvMonthly: 0,
-  projInvApy: 10,
+  projInvMonthly: 0,
+  projInvApy: 10
 };
 
 let currentInvMode = "add";
@@ -83,8 +83,9 @@ function initSplashScreen() {
   setTimeout(() => {
     const splash = document.getElementById("splash-screen");
     if (splash) splash.classList.add("fade-out");
-  }, 1800);
+  }, 2400);
 }
+
 function initNetworkMonitor() {
   const offlineScreen = document.getElementById("offline-screen");
   const btnRetry = document.getElementById("btn-retry-online");
@@ -151,7 +152,7 @@ function saveState() {
 }
 
 // ==========================================
-// GENERADOR DE FRASES DINÁMICAS (SIN BLOATING)
+// GENERADOR DE FRASES DINÁMICAS
 // ==========================================
 async function generateMotivationalQuote() {
   const el = document.getElementById("motivational-quote");
@@ -449,10 +450,22 @@ function renderSavings() {
     .join("");
 }
 
+function getSourceValueUsd(src, metrics) {
+  if (!src || src.sourceType === "efectivo") {
+    return Math.max(0, metrics.liquidity);
+  }
+  if (src.sourceType === "ahorro") {
+    const sav = state.savings.find((s) => s.id === src.subSourceId);
+    return sav ? sav.totalSaved : 0;
+  }
+  const asset = state.portfolio.find((a) => a.id === src.subSourceId);
+  return asset ? asset.units * (asset.livePrice || 0) : 0;
+}
+
 function renderGoals() {
   const container = document.getElementById("goals-list");
   if (state.goals.length === 0) {
-    container.innerHTML = `<div class="glass-panel"><p class="hint">Crea una meta y vincúlala a tu efectivo, ahorro, acciones, ETF o cripto.</p></div>`;
+    container.innerHTML = `<div class="glass-panel"><p class="hint">Crea una meta y vincúlala a una o varias fuentes (efectivo, ahorro, acciones, ETF o cripto).</p></div>`;
     return;
   }
 
@@ -460,21 +473,26 @@ function renderGoals() {
 
   container.innerHTML = state.goals
     .map((goal) => {
-      let currentSourceUsd = 0;
-      let sourceLabel = "Efectivo (Liquidez)";
+      const sourcesList =
+        Array.isArray(goal.sources) && goal.sources.length > 0
+          ? goal.sources
+          : [
+              {
+                sourceType: goal.sourceType || "efectivo",
+                subSourceId: goal.subSourceId || null,
+                label:
+                  goal.sourceType === "efectivo" || !goal.sourceType
+                    ? "Efectivo (Liquidez)"
+                    : goal.sourceType.toUpperCase()
+              }
+            ];
 
-      if (goal.sourceType === "efectivo") {
-        currentSourceUsd = Math.max(0, metrics.liquidity);
-      } else if (goal.sourceType === "ahorro") {
-        const sav = state.savings.find((s) => s.id === goal.subSourceId);
-        currentSourceUsd = sav ? sav.totalSaved : 0;
-        sourceLabel = `Ahorro: ${sav ? sav.name : "No encontrado"}`;
-      } else {
-        const asset = state.portfolio.find((a) => a.id === goal.subSourceId);
-        currentSourceUsd = asset ? asset.units * asset.livePrice : 0;
-        sourceLabel = `${goal.sourceType.toUpperCase()}: ${asset ? asset.symbol : "No encontrado"}`;
-      }
+      const currentSourceUsd = sourcesList.reduce(
+        (sum, src) => sum + getSourceValueUsd(src, metrics),
+        0
+      );
 
+      const sourcesText = sourcesList.map((s) => s.label).join(" + ");
       const pct = goal.targetUsd > 0 ? Math.min(100, (currentSourceUsd / goal.targetUsd) * 100) : 0;
 
       return `
@@ -482,7 +500,7 @@ function renderGoals() {
           <div class="card-top">
             <div>
               <strong>${goal.name}</strong>
-              <div class="hint">Fuente: ${sourceLabel}</div>
+              <div class="hint">Fuentes: ${sourcesText}</div>
             </div>
             <button class="btn-icon-small" onclick="deleteGoal('${goal.id}')">✕</button>
           </div>
@@ -698,14 +716,10 @@ function bindEvents() {
     renderAll();
   });
 
-  document.getElementById("btn-toggle-add-goal").addEventListener("click", () => {
-  document.getElementById("add-goal-drawer").classList.toggle("hidden");
-  renderPendingGoalSources();
-});
-
-  document.getElementById("goal-source-type").addEventListener("change", updateGoalSubsources);
-
-    let pendingGoalSources = [];
+  // ==========================================
+  // METAS CON MÚLTIPLES FUENTES
+  // ==========================================
+  let pendingGoalSources = [];
 
   const renderPendingGoalSources = () => {
     const box = document.getElementById("goal-selected-sources-list");
@@ -715,12 +729,14 @@ function bindEvents() {
       return;
     }
     box.innerHTML = pendingGoalSources
-      .map((src, idx) => `
+      .map(
+        (src, idx) => `
         <li>
           <span>${src.label}</span>
           <button type="button" class="btn-icon-small" onclick="removePendingGoalSource(${idx})">✕</button>
         </li>
-      `)
+      `
+      )
       .join("");
   };
 
@@ -729,15 +745,23 @@ function bindEvents() {
     renderPendingGoalSources();
   };
 
+  document.getElementById("btn-toggle-add-goal").addEventListener("click", () => {
+    document.getElementById("add-goal-drawer").classList.toggle("hidden");
+    updateGoalSubsources();
+    renderPendingGoalSources();
+  });
+
+  document.getElementById("goal-source-type").addEventListener("change", updateGoalSubsources);
+
   const btnAddSourceToGoal = document.getElementById("btn-add-goal-source");
   if (btnAddSourceToGoal) {
     btnAddSourceToGoal.addEventListener("click", () => {
       const sourceType = document.getElementById("goal-source-type").value;
       const subSelect = document.getElementById("goal-subsource-id");
-      const subSourceId = sourceType === "efectivo" ? null : (subSelect.value || null);
+      const subSourceId = sourceType === "efectivo" ? null : subSelect.value || null;
 
       if (sourceType !== "efectivo" && !subSourceId) {
-        return alert("No hay un origen disponible para ese tipo.");
+        return alert("No hay un origen con fondos disponible para esa categoría.");
       }
 
       let label = "Efectivo (Liquidez)";
@@ -788,7 +812,8 @@ function bindEvents() {
   document.getElementById("btn-close-history").addEventListener("click", () => {
     document.getElementById("modal-asset-history").classList.add("hidden");
   });
-    // Inputs de proyección de inversiones
+
+  // Inputs de proyección de inversiones
   const projInvMonthlyInput = document.getElementById("proj-inv-monthly");
   const projInvApyInput = document.getElementById("proj-inv-apy");
 
@@ -960,7 +985,8 @@ window.openAssetHistory = function (assetId) {
   if (asset.transactions.length === 0) {
     content.innerHTML = `<p class="hint">Sin movimientos registrados.</p>`;
   } else {
-    content.innerHTML = `<ul class="item-list">` +
+    content.innerHTML =
+      `<ul class="item-list">` +
       asset.transactions
         .map(
           (tx) => `
@@ -1068,11 +1094,19 @@ function updateGoalSubsources() {
 
   container.classList.remove("hidden");
   if (type === "ahorro") {
+    if (state.savings.length === 0) {
+      select.innerHTML = `<option value="">Sin cuentas de ahorro</option>`;
+      return;
+    }
     select.innerHTML = state.savings
       .map((s) => `<option value="${s.id}">${s.name} (${formatMoney(s.totalSaved)})</option>`)
       .join("");
   } else {
     const filtered = state.portfolio.filter((a) => a.units > 0 && a.type === type);
+    if (filtered.length === 0) {
+      select.innerHTML = `<option value="">Sin activos con fondos en esta categoría</option>`;
+      return;
+    }
     select.innerHTML = filtered
       .map((a) => `<option value="${a.id}">${a.name} (${a.symbol}) - ${formatMoney(a.units * a.livePrice)}</option>`)
       .join("");
@@ -1084,6 +1118,7 @@ window.deleteGoal = function (id) {
   saveState();
   renderAll();
 };
+
 // ==========================================
 // PROYECCIONES A 5, 10 Y 20 AÑOS
 // ==========================================
@@ -1123,7 +1158,6 @@ function renderSavingsProjections() {
       let totalCapital = 0;
       let totalGain = 0;
 
-      // Calcula cada cuenta de ahorro con su propio % de retorno anual y aporte mensual
       state.savings.forEach((sav) => {
         const res = calculateCompoundProjection(
           sav.totalSaved || 0,
@@ -1161,7 +1195,6 @@ function renderInvestmentProjections() {
     0
   );
 
-  // Si el usuario aún no escribe un aporte mensual proyectado, usa lo invertido este mes como referencia
   const monthlyAmt =
     state.projInvMonthly > 0 ? state.projInvMonthly : state.monthlyInvestedUsd || 0;
   const apy = state.projInvApy !== undefined ? state.projInvApy : 10;
