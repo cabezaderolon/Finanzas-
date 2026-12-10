@@ -56,7 +56,9 @@ let state = {
   monthlyInvestedUsd: 0,
   savings: [],
   monthlySavedUsd: 0,
-  goals: []
+  goals: [],
+    projInvMonthly: 0,
+  projInvApy: 10,
 };
 
 let currentInvMode = "add";
@@ -334,6 +336,8 @@ function renderAll() {
   renderPortfolio();
   renderSavings();
   renderGoals();
+  renderSavingsProjections();
+  renderInvestmentProjections();
 }
 
 function renderIncomes() {
@@ -724,6 +728,23 @@ function bindEvents() {
   document.getElementById("btn-close-history").addEventListener("click", () => {
     document.getElementById("modal-asset-history").classList.add("hidden");
   });
+    // Inputs de proyección de inversiones
+  const projInvMonthlyInput = document.getElementById("proj-inv-monthly");
+  const projInvApyInput = document.getElementById("proj-inv-apy");
+
+  if (projInvMonthlyInput && projInvApyInput) {
+    projInvMonthlyInput.addEventListener("input", () => {
+      state.projInvMonthly = parseFloat(projInvMonthlyInput.value) || 0;
+      saveState();
+      renderInvestmentProjections();
+    });
+
+    projInvApyInput.addEventListener("input", () => {
+      state.projInvApy = parseFloat(projInvApyInput.value) || 0;
+      saveState();
+      renderInvestmentProjections();
+    });
+  }
 }
 
 // ==========================================
@@ -1003,6 +1024,112 @@ window.deleteGoal = function (id) {
   saveState();
   renderAll();
 };
+// ==========================================
+// PROYECCIONES A 5, 10 Y 20 AÑOS
+// ==========================================
+function calculateCompoundProjection(principal, monthlyContribution, annualRatePct, years) {
+  const months = years * 12;
+  const rMonthly = (annualRatePct / 100) / 12;
+  const totalContributed = principal + monthlyContribution * months;
+
+  if (rMonthly === 0) {
+    return {
+      futureValue: totalContributed,
+      totalContributed,
+      interestEarned: 0
+    };
+  }
+
+  const compoundFactor = Math.pow(1 + rMonthly, months);
+  const futureValue =
+    principal * compoundFactor +
+    monthlyContribution * ((compoundFactor - 1) / rMonthly);
+
+  return {
+    futureValue,
+    totalContributed,
+    interestEarned: Math.max(0, futureValue - totalContributed)
+  };
+}
+
+function renderSavingsProjections() {
+  const container = document.getElementById("savings-projections-grid");
+  if (!container) return;
+
+  const horizons = [5, 10, 20];
+  container.innerHTML = horizons
+    .map((years) => {
+      let totalFuture = 0;
+      let totalCapital = 0;
+      let totalGain = 0;
+
+      // Calcula cada cuenta de ahorro con su propio % de retorno anual y aporte mensual
+      state.savings.forEach((sav) => {
+        const res = calculateCompoundProjection(
+          sav.totalSaved || 0,
+          sav.monthlyAmount || 0,
+          sav.apy || 0,
+          years
+        );
+        totalFuture += res.futureValue;
+        totalCapital += res.totalContributed;
+        totalGain += res.interestEarned;
+      });
+
+      return `
+        <div class="proj-card">
+          <div class="proj-year">${years} Años</div>
+          <div class="proj-total">${formatMoney(totalFuture)}</div>
+          <div class="proj-sub">
+            Aportado: ${formatMoney(totalCapital)}<br/>
+            <span class="pos">Ganancia: ${formatMoney(totalGain, true)}</span>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderInvestmentProjections() {
+  const container = document.getElementById("investment-projections-grid");
+  const monthlyInput = document.getElementById("proj-inv-monthly");
+  const apyInput = document.getElementById("proj-inv-apy");
+  if (!container) return;
+
+  const currentPortfolioUsd = state.portfolio.reduce(
+    (acc, a) => acc + a.units * (a.livePrice || 0),
+    0
+  );
+
+  // Si el usuario aún no escribe un aporte mensual proyectado, usa lo invertido este mes como referencia
+  const monthlyAmt =
+    state.projInvMonthly > 0 ? state.projInvMonthly : state.monthlyInvestedUsd || 0;
+  const apy = state.projInvApy !== undefined ? state.projInvApy : 10;
+
+  if (monthlyInput && document.activeElement !== monthlyInput) {
+    monthlyInput.value = state.projInvMonthly || "";
+  }
+  if (apyInput && document.activeElement !== apyInput) {
+    apyInput.value = apy;
+  }
+
+  const horizons = [5, 10, 20];
+  container.innerHTML = horizons
+    .map((years) => {
+      const res = calculateCompoundProjection(currentPortfolioUsd, monthlyAmt, apy, years);
+      return `
+        <div class="proj-card">
+          <div class="proj-year">${years} Años</div>
+          <div class="proj-total">${formatMoney(res.futureValue)}</div>
+          <div class="proj-sub">
+            Capital: ${formatMoney(res.totalContributed)}<br/>
+            <span class="pos">Rendimiento: ${formatMoney(res.interestEarned, true)}</span>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
 
 function registerServiceWorker() {
   if ("serviceWorker" in navigator) {
