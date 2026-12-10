@@ -758,7 +758,8 @@ function bindEvents() {
     btnAddSourceToGoal.addEventListener("click", () => {
       const sourceType = document.getElementById("goal-source-type").value;
       const subSelect = document.getElementById("goal-subsource-id");
-      const subSourceId = sourceType === "efectivo" ? null : subSelect.value || null;
+      const rawSubId = subSelect ? subSelect.value : "";
+      const subSourceId = sourceType === "efectivo" ? null : (rawSubId || null);
 
       if (sourceType !== "efectivo" && !subSourceId) {
         return alert("No hay un origen con fondos disponible para esa categoría.");
@@ -774,19 +775,24 @@ function bindEvents() {
       }
 
       const exists = pendingGoalSources.some(
-        (s) => s.sourceType === sourceType && s.subSourceId === subSourceId
+        (s) => s.sourceType === sourceType && String(s.subSourceId) === String(subSourceId)
       );
-      if (!exists) {
-        pendingGoalSources.push({ sourceType, subSourceId, label });
-        renderPendingGoalSources();
+
+      if (exists) {
+        return alert("Esa fuente ya está agregada a la meta.");
       }
+
+      pendingGoalSources.push({ sourceType, subSourceId, label });
+      renderPendingGoalSources();
     });
   }
 
   document.getElementById("btn-save-goal").addEventListener("click", () => {
     const name = document.getElementById("goal-name").value.trim();
     const targetUsd = parseFloat(document.getElementById("goal-target").value);
-    if (!name || !targetUsd || targetUsd <= 0) return;
+    if (!name || !targetUsd || targetUsd <= 0) {
+      return alert("Ingresa un nombre y un monto objetivo válido.");
+    }
 
     const finalSources =
       pendingGoalSources.length > 0
