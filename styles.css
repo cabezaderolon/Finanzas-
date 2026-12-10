@@ -693,3 +693,45 @@ label {
   max-height: 85vh;
   overflow-y: auto;
 }
+/* Cuadrícula de Proyecciones (5, 10 y 20 años) */
+.projections-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .projections-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.proj-card {
+  background: rgba(16, 185, 129, 0.06);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 14px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.proj-year {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--emerald-bright);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.proj-total {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.proj-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
