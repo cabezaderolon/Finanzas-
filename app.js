@@ -699,25 +699,85 @@ function bindEvents() {
   });
 
   document.getElementById("btn-toggle-add-goal").addEventListener("click", () => {
-    document.getElementById("add-goal-drawer").classList.toggle("hidden");
-  });
+  document.getElementById("add-goal-drawer").classList.toggle("hidden");
+  renderPendingGoalSources();
+});
 
   document.getElementById("goal-source-type").addEventListener("change", updateGoalSubsources);
+
+    let pendingGoalSources = [];
+
+  const renderPendingGoalSources = () => {
+    const box = document.getElementById("goal-selected-sources-list");
+    if (!box) return;
+    if (pendingGoalSources.length === 0) {
+      box.innerHTML = `<p class="hint">Aún no has añadido fuentes. Si dejas vacío, se usará Efectivo (Liquidez).</p>`;
+      return;
+    }
+    box.innerHTML = pendingGoalSources
+      .map((src, idx) => `
+        <li>
+          <span>${src.label}</span>
+          <button type="button" class="btn-icon-small" onclick="removePendingGoalSource(${idx})">✕</button>
+        </li>
+      `)
+      .join("");
+  };
+
+  window.removePendingGoalSource = function (idx) {
+    pendingGoalSources.splice(idx, 1);
+    renderPendingGoalSources();
+  };
+
+  const btnAddSourceToGoal = document.getElementById("btn-add-goal-source");
+  if (btnAddSourceToGoal) {
+    btnAddSourceToGoal.addEventListener("click", () => {
+      const sourceType = document.getElementById("goal-source-type").value;
+      const subSelect = document.getElementById("goal-subsource-id");
+      const subSourceId = sourceType === "efectivo" ? null : (subSelect.value || null);
+
+      if (sourceType !== "efectivo" && !subSourceId) {
+        return alert("No hay un origen disponible para ese tipo.");
+      }
+
+      let label = "Efectivo (Liquidez)";
+      if (sourceType === "ahorro") {
+        const sav = state.savings.find((s) => s.id === subSourceId);
+        label = `Ahorro: ${sav ? sav.name : "Cuenta"}`;
+      } else if (sourceType !== "efectivo") {
+        const asset = state.portfolio.find((a) => a.id === subSourceId);
+        label = `${sourceType.toUpperCase()}: ${asset ? asset.symbol : "Activo"}`;
+      }
+
+      const exists = pendingGoalSources.some(
+        (s) => s.sourceType === sourceType && s.subSourceId === subSourceId
+      );
+      if (!exists) {
+        pendingGoalSources.push({ sourceType, subSourceId, label });
+        renderPendingGoalSources();
+      }
+    });
+  }
 
   document.getElementById("btn-save-goal").addEventListener("click", () => {
     const name = document.getElementById("goal-name").value.trim();
     const targetUsd = parseFloat(document.getElementById("goal-target").value);
-    const sourceType = document.getElementById("goal-source-type").value;
-    const subSourceId = document.getElementById("goal-subsource-id").value || null;
     if (!name || !targetUsd || targetUsd <= 0) return;
+
+    const finalSources =
+      pendingGoalSources.length > 0
+        ? [...pendingGoalSources]
+        : [{ sourceType: "efectivo", subSourceId: null, label: "Efectivo (Liquidez)" }];
 
     state.goals.push({
       id: Date.now().toString(),
       name,
       targetUsd,
-      sourceType,
-      subSourceId
+      sources: finalSources
     });
+
+    pendingGoalSources = [];
+    renderPendingGoalSources();
     document.getElementById("goal-name").value = "";
     document.getElementById("goal-target").value = "";
     document.getElementById("add-goal-drawer").classList.add("hidden");
