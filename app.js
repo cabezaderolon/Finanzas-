@@ -82,6 +82,7 @@ function initSplashScreen() {
     if (splash) splash.classList.add("fade-out");
   }, 1800);
 }
+  initNetworkMonitor();
 
 function initDate() {
   const now = new Date();
